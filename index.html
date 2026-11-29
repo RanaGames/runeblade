@@ -20560,6 +20560,287 @@ window.__rbBootReady=true;
 #fightStage.rbHudEditing #controls #rbDualStack #forceStrip .fslot,#fightStage.rbHudEditing #controls .leftCluster #formBtn,#fightStage.rbHudEditing #controls .leftCluster #rbBowBtn{pointer-events:none!important;}
 </style><style id="rb200Style">.rb200Cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;text-align:left}.rb200Cards>div,.rb200Cards>label{display:grid;gap:8px;background:linear-gradient(145deg,#242a33,#10151e);border:1px solid #9c8053;border-radius:9px;padding:12px;color:#e8d8ba;font:12px/1.4 system-ui}.rb200Cards b{font:700 17px Georgia;color:#f5d394}.rb200Cards span{color:#c4cbd5}.rb200Cards select{width:100%;background:#151b24;color:#fff;border:1px solid #9c8053;padding:8px;border-radius:5px}.rb200Cards input{width:24px;height:24px;accent-color:#c7a467}.rb200Cards .mnav{min-height:40px}#rb200Status{font:600 9px system-ui;color:#f2cc8d;max-width:170px;line-height:1.15;text-align:center}#rb200Status[hidden],#fightStage #rb200Thrust[hidden]{display:none!important}#fightStage #rbDualStack{position:relative}#fightStage #rbDualStack #rb200Thrust{position:absolute;right:calc(50% + 31px);top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;height:49px;border:1px solid #ba9b69;border-radius:12px;background:linear-gradient(145deg,#30445a,#131d2a);color:#e9d3a8;pointer-events:auto;touch-action:manipulation;font:800 17px system-ui;z-index:3}#fightStage.lefty #rbDualStack #rb200Thrust{right:auto;left:calc(50% + 31px)}#rb200Thrust small{font:700 8px system-ui}#rb200Thrust:disabled{opacity:.47}.rb200Relic{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0;color:#e9c994;font:11px system-ui}.rb200Relic select{background:#222936;color:#fff;border:1px solid #b89a64;padding:5px}.rb200End{font:12px system-ui;color:#efcf91}</style><style>#panelRB210 select,#panelRB210Guild input{width:100%;min-height:36px;background:#141e29;color:#e9d9bf;border:1px solid #94794e;border-radius:6px;padding:5px}#rb210Disarm[hidden]{display:none!important}#rb210Disarm{position:absolute;right:calc(var(--stickSize,110px) + 110px);bottom:118px;z-index:35;touch-action:none}#rb210Disarm:disabled{opacity:.38}#rb210Disarm small{font-size:9px}#rb210SiegeHUD{position:absolute;top:18%;left:50%;transform:translateX(-50%);z-index:35;color:#f2d294;font:700 10px system-ui;background:#151d26df;border:1px solid #c29a5e;padding:4px 8px;border-radius:5px;white-space:nowrap;pointer-events:none}#rb210SiegeHUD[hidden]{display:none!important}</style><style>#rb200Thrust:disabled{opacity:.5}#rb213P2:disabled{opacity:.5}</style><style>#fightStage #rbDualStack #rb210Disarm{position:absolute;right:calc(50% + 89px);left:auto;top:0;bottom:auto;width:50px;height:49px;z-index:4;border:1px solid #ba9b69;border-radius:12px;background:linear-gradient(145deg,#30445a,#131d2a);touch-action:none}#fightStage.lefty #rbDualStack #rb210Disarm{left:calc(50% + 89px);right:auto}#rb214P2:disabled{opacity:.5}</style><style id="rb219CleanInterface">.rb219Legacy,#fightStage .formChip{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 <style id="rb250Polish">#rb250Presets{display:flex;justify-content:center;gap:6px;margin-top:5px}#rb250Presets button{background:#252839;border:1px solid #b99c6c;color:#f0dab4;border-radius:5px;font:600 10px system-ui;padding:5px 9px;min-height:26px}#rb217Cards .rb250MiniArt{width:35px;flex:0 0 35px;aspect-ratio:4/5;overflow:hidden;border:1px solid #ad9267;border-radius:3px}#rb217Cards .rb250MiniArt .rb44Art{width:100%;height:100%;display:block;min-height:0;aspect-ratio:auto}#rb217Cards .rb250MiniArt svg{width:100%;height:100%;stroke:none}#rb217Cards .rb250MiniArt .rb44Art:before,#rb217Cards .rb250MiniArt .rb44Art:after{display:none}.rb250Report{border-top:1px solid #c5a77b77;margin-top:9px;padding:7px;color:#f2dfb8}.rb250Report>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px}.rb250Report span{font:11px system-ui;color:#dce4eb}.rb250Report b{font:700 11px system-ui;letter-spacing:.1em}#rb250Journal p{border-bottom:1px solid #c5a77b44;padding:9px 2px}@media(max-height:440px){#rb217Modal .rb217Shell header{padding:5px 10px}#rb250Presets{margin-top:3px}#rb250Presets button{min-height:22px;padding:3px 8px}}@media(max-width:420px){#rb217Cards .rb250MiniArt{width:26px;flex-basis:26px}.rb250Report>div{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<!-- RB3D LAYER: in-game 3D Champions showcase (Storm Knight + Shadow Duelist).
+     Additive only: one menu button + a self-contained overlay. No game code touched.
+     Models load on demand from models/*.glb; three.js loads from CDN on first open. -->
+<style id="rb3d-css">
+#rb3dOverlay{position:fixed;inset:0;z-index:99990;background:#0b0e14;display:none;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#e8ecf4}
+#rb3dOverlay.open{display:block}
+#rb3dApp{position:absolute;inset:0}
+#rb3dApp canvas{display:block}
+#rb3dTitle{position:absolute;top:10px;left:0;right:0;text-align:center;pointer-events:none}
+#rb3dTitle .n{font-size:20px;font-weight:700;letter-spacing:.06em}
+#rb3dTitle .s{font-size:12px;color:#8fa3c8;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+#rb3dNames{position:absolute;top:64px;left:0;right:0;display:flex;justify-content:space-between;
+  padding:0 18px;pointer-events:none;font-size:12.5px;font-weight:700;letter-spacing:.1em}
+#rb3dNames .k{color:#9fc2ff}#rb3dNames .d{color:#c9cedb}
+#rb3dMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:24px;font-size:16px;color:#aebadd;pointer-events:none}
+#rb3dBar{position:absolute;left:0;right:0;bottom:0;padding:12px 10px calc(12px + env(safe-area-inset-bottom));
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+  background:linear-gradient(to top,rgba(5,7,11,.92),rgba(5,7,11,0))}
+#rb3dBar button{appearance:none;border:1px solid #2c3a55;background:#141b2a;color:#e8ecf4;
+  border-radius:999px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer}
+#rb3dBar button.active{background:#2f6fed;border-color:#2f6fed;color:#fff}
+#rb3dBtn{cursor:pointer}
+</style>
+<div id="rb3dOverlay" role="dialog" aria-label="3D Champions showcase">
+  <div id="rb3dApp"></div>
+  <div id="rb3dTitle"><div class="n" id="rb3dName">THE FACE-OFF</div><div class="s">RuneBlade Champions · 3D</div></div>
+  <div id="rb3dNames"><span class="k">⚔ STORM KNIGHT</span><span class="d">SHADOW DUELIST 🗡</span></div>
+  <div id="rb3dMsg">Summoning the champions…</div>
+  <div id="rb3dBar">
+    <button id="rb3dBoth" class="active">⚔ Face-off</button>
+    <button id="rb3dKnight">Knight</button>
+    <button id="rb3dDuelist">Duelist</button>
+    <button id="rb3dClash">💥 Clash</button>
+    <button id="rb3dSpin" class="active">⟳ Spin</button>
+    <button id="rb3dClose">✕ Close</button>
+  </div>
+</div>
+<script id="rb3d-layer">
+(function(){
+  'use strict';
+  // --- menu entry: a utility-row sibling, styled like the game's own utility buttons.
+  function addButton(){
+    if (document.getElementById('rb3dBtn')) return;
+    var row = document.querySelector('.hmUtilityRow');
+    var host = row ? row.parentNode : (document.querySelector('.menuLeft') || document.getElementById('menu'));
+    if (!host) return;
+    var b = document.createElement('button');
+    b.id = 'rb3dBtn'; b.type = 'button';
+    b.className = 'foot hmUtility';
+    b.textContent = '3D CHAMPIONS';
+    b.style.cssText = 'display:block;width:100%;margin-top:8px';
+    b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); rb3dOpen(); });
+    if (row && row.nextSibling) host.insertBefore(b, row.nextSibling);
+    else host.appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton);
+  else addButton();
+
+  var overlay = document.getElementById('rb3dOverlay');
+  var msg = document.getElementById('rb3dMsg');
+  var nameEl = document.getElementById('rb3dName');
+  var namesEl = document.getElementById('rb3dNames');
+  var inited = false, initing = false, running = false;
+  var api = null; // { setMode, clash, toggleSpin }
+
+  window.rb3dOpen = function(){
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (!inited && !initing) { initing = true; init3D(); }
+    else if (api) { running = true; api.resume(); }
+  };
+  function close(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    running = false;
+    if (api) api.pause();
+  }
+  document.getElementById('rb3dClose').addEventListener('click', close);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+  });
+
+  async function init3D(){
+    try {
+      if (!document.querySelector('script[type="importmap"][data-rb3d]')) {
+        var im = document.createElement('script');
+        im.type = 'importmap'; im.setAttribute('data-rb3d', '1');
+        im.textContent = JSON.stringify({ imports: {
+          'three': 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+          'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/'
+        }});
+        document.head.appendChild(im);
+      }
+      var THREE = await import('three');
+      var OrbitControls = (await import('three/addons/controls/OrbitControls.js')).OrbitControls;
+      var GLTFLoader = (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader;
+      var RoomEnvironment = (await import('three/addons/environments/RoomEnvironment.js')).RoomEnvironment;
+      build(THREE, OrbitControls, GLTFLoader, RoomEnvironment);
+      inited = true; initing = false; running = true;
+    } catch (err) {
+      initing = false;
+      msg.textContent = 'The 3D showcase needs a connection to load. Check your connection and reopen.';
+    }
+  }
+
+  function build(THREE, OrbitControls, GLTFLoader, RoomEnvironment){
+    var app = document.getElementById('rb3dApp');
+    var renderer = new THREE.WebGLRenderer({ antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    app.appendChild(renderer.domElement);
+
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0e14);
+    scene.fog = new THREE.Fog(0x0b0e14, 11, 24);
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    var camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.1, 100);
+    function frameDist(single){ return innerWidth/innerHeight < 0.9 ? (single ? 5.2 : 7.6) : (single ? 4.2 : 5.6); }
+    camera.position.set(0, 1.9, frameDist(false));
+
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.0, 0);
+    controls.enableDamping = true; controls.dampingFactor = 0.06;
+    controls.minDistance = 1.6; controls.maxDistance = 11;
+    controls.maxPolarAngle = Math.PI * 0.55;
+    controls.autoRotate = true; controls.autoRotateSpeed = 0.9;
+
+    var key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 4); scene.add(key);
+    var rim = new THREE.DirectionalLight(0x6fa8ff, 1.1); rim.position.set(-4, 3, -3); scene.add(rim);
+    scene.add(new THREE.HemisphereLight(0xbdd0ff, 0x1a1408, 0.5));
+
+    var ground = new THREE.Mesh(new THREE.CircleGeometry(3.6, 56),
+      new THREE.MeshStandardMaterial({ color:0x131a29, roughness:0.95, metalness:0 }));
+    ground.rotation.x = -Math.PI/2; scene.add(ground);
+    var ring = new THREE.Mesh(new THREE.RingGeometry(3.28, 3.38, 72),
+      new THREE.MeshBasicMaterial({ color:0x2f6fed, side:THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI/2; ring.position.y = 0.002; scene.add(ring);
+    var ring2 = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.6, 48),
+      new THREE.MeshBasicMaterial({ color:0x8fa3c8, side:THREE.DoubleSide }));
+    ring2.rotation.x = -Math.PI/2; ring2.position.y = 0.002; scene.add(ring2);
+
+    var EMBERS = 130, ePos = new Float32Array(EMBERS*3), eSeed = new Float32Array(EMBERS);
+    for (var i = 0; i < EMBERS; i++) {
+      var r = 1 + Math.random()*3.4, a = Math.random()*Math.PI*2;
+      ePos[i*3] = Math.cos(a)*r; ePos[i*3+1] = Math.random()*3.2; ePos[i*3+2] = Math.sin(a)*r;
+      eSeed[i] = Math.random()*100;
+    }
+    var eGeo = new THREE.BufferGeometry();
+    eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+    var ec = document.createElement('canvas'); ec.width = ec.height = 64;
+    var eg = ec.getContext('2d');
+    var grad = eg.createRadialGradient(32,32,0,32,32,32);
+    grad.addColorStop(0,'rgba(255,255,255,1)'); grad.addColorStop(0.4,'rgba(255,255,255,0.5)'); grad.addColorStop(1,'rgba(255,255,255,0)');
+    eg.fillStyle = grad; eg.fillRect(0,0,64,64);
+    scene.add(new THREE.Points(eGeo, new THREE.PointsMaterial({
+      color:0x77aaff, size:0.09, map:new THREE.CanvasTexture(ec), transparent:true, opacity:0.75,
+      blending:THREE.AdditiveBlending, depthWrite:false })));
+
+    var loader = new GLTFLoader();
+    var fighters = {};
+    function place(gltf, slot){
+      var obj = gltf.scene;
+      var box = new THREE.Box3().setFromObject(obj);
+      var size = new THREE.Vector3(); box.getSize(size);
+      var centre = new THREE.Vector3(); box.getCenter(centre);
+      var s = 2.05 / size.y;
+      var inner = new THREE.Group();
+      obj.scale.setScalar(s);
+      obj.position.set(-centre.x*s, -box.min.y*s, -centre.z*s);
+      inner.add(obj); scene.add(inner);
+      fighters[slot] = { g: inner, phase: slot === 'knight' ? 0 : 2.1, homeX: 0 };
+      return inner;
+    }
+
+    var mode = 'both', clashAt = -1, clock = new THREE.Clock();
+    function setMode(m){
+      mode = m;
+      var K = fighters.knight, D = fighters.duelist;
+      if (!K || !D) return;
+      document.getElementById('rb3dBoth').classList.toggle('active', m === 'both');
+      document.getElementById('rb3dKnight').classList.toggle('active', m === 'knight');
+      document.getElementById('rb3dDuelist').classList.toggle('active', m === 'duelist');
+      document.getElementById('rb3dClash').style.display = m === 'both' ? '' : 'none';
+      namesEl.style.display = m === 'both' ? '' : 'none';
+      if (m === 'both') {
+        K.g.visible = D.g.visible = true;
+        K.homeX = -1.15; D.homeX = 1.15;
+        K.g.rotation.y = Math.PI/2; D.g.rotation.y = -Math.PI/2;
+        nameEl.textContent = 'THE FACE-OFF';
+        camera.position.set(0, 1.9, frameDist(false));
+      } else if (m === 'knight') {
+        K.g.visible = true; D.g.visible = false;
+        K.homeX = 0; K.g.rotation.y = 0;
+        nameEl.textContent = 'STORM KNIGHT';
+        camera.position.set(0.6, 1.6, frameDist(true));
+      } else {
+        D.g.visible = true; K.g.visible = false;
+        D.homeX = 0; D.g.rotation.y = 0;
+        nameEl.textContent = 'SHADOW DUELIST';
+        camera.position.set(0.6, 1.6, frameDist(true));
+      }
+      controls.target.set(0, 1.0, 0);
+    }
+    document.getElementById('rb3dBoth').addEventListener('click', function(){ setMode('both'); });
+    document.getElementById('rb3dKnight').addEventListener('click', function(){ setMode('knight'); });
+    document.getElementById('rb3dDuelist').addEventListener('click', function(){ setMode('duelist'); });
+    document.getElementById('rb3dClash').addEventListener('click', function(){ if (clashAt < 0) clashAt = clock.getElapsedTime(); });
+    var spinBtn = document.getElementById('rb3dSpin');
+    spinBtn.addEventListener('click', function(){
+      controls.autoRotate = !controls.autoRotate;
+      spinBtn.classList.toggle('active', controls.autoRotate);
+    });
+    renderer.domElement.addEventListener('pointerdown', function(){
+      if (controls.autoRotate) { controls.autoRotate = false; spinBtn.classList.remove('active'); }
+    });
+
+    Promise.all([
+      loader.loadAsync('models/storm-knight-coloured.glb'),
+      loader.loadAsync('models/shadow-duelist-coloured.glb')
+    ]).then(function(res){
+      place(res[0], 'knight'); place(res[1], 'duelist');
+      setMode('both');
+      msg.textContent = '';
+    }).catch(function(){
+      msg.textContent = 'Could not load the champions. Check your connection and reopen.';
+    });
+
+    addEventListener('resize', function(){
+      if (!overlay.classList.contains('open')) return;
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    renderer.setAnimationLoop(function(){
+      if (!running) return;
+      var t = clock.getElapsedTime();
+      for (var slot in fighters) {
+        var f = fighters[slot];
+        if (!f.g.visible) continue;
+        var x = f.homeX, lift = 0;
+        if (mode === 'both' && clashAt >= 0) {
+          var ct = t - clashAt;
+          if (ct < 1.6) {
+            var dir = f.homeX < 0 ? 1 : -1;
+            var rush = ct < 0.5 ? (ct/0.5) : ct < 0.7 ? 1 : Math.max(0, 1 - (ct-0.7)/0.9);
+            x = f.homeX + dir * 0.78 * rush * rush;
+            lift = Math.sin(Math.min(ct/0.5, 1) * Math.PI) * 0.05;
+          } else clashAt = -1;
+        }
+        f.g.position.x = x;
+        f.g.position.y = Math.sin(t * 1.5 + f.phase) * 0.018 + lift;
+        f.g.rotation.z = Math.sin(t * 0.9 + f.phase) * 0.008;
+      }
+      var p = eGeo.attributes.position.array;
+      for (var j = 0; j < EMBERS; j++) {
+        p[j*3+1] += 0.0016 + Math.sin(t * 0.7 + eSeed[j]) * 0.0006;
+        p[j*3] += Math.sin(t * 0.4 + eSeed[j]) * 0.0007;
+        if (p[j*3+1] > 3.4) p[j*3+1] = 0.02;
+      }
+      eGeo.attributes.position.needsUpdate = true;
+      controls.update();
+      renderer.render(scene, camera);
+    });
+
+    api = {
+      resume: function(){ clock.getDelta(); },
+      pause: function(){},
+      setMode: setMode
+    };
+  }
+})();
+</script>
+<!-- /RB3D LAYER -->
+
 </body>
 <style id="rb211Arcane">
 #fightStage #controls #rbDualStack #forceStrip .fslot[data-arcane]{border-color:#a5a8e1;background:radial-gradient(ellipse at 50% 25%,#394666,#111725 80%);color:#e5eaff;position:relative;}
