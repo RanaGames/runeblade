@@ -21133,44 +21133,46 @@ window.__rbBootReady=true;
 </style>
 
 
-<!-- RBLAND (additive, Muse): strict landscape past the splash + touch protections.
-     In portrait a rotate blocker covers everything EXCEPT a live duel, where the game's
-     own forced-rotation already presents the fight in landscape. Protections: no copy
-     callout, no long-press menu, no pinch/double-tap zoom, no tap highlight/selection. -->
+<!-- RBLAND v2 (additive, Muse): the whole game past the splash is landscape, no prompts.
+     In a portrait viewport the menu (and the body-level dialogs that open over it) get the
+     game's own forced-landscape treatment: swapped dimensions + 90deg rotation about the
+     centre, exactly like #fightStage.forced in a duel. The splash gate is exempt and stays
+     portrait. Plus touch protections: no copy callout, no long-press menu, no pinch or
+     double-tap zoom, no tap highlight/selection outside text fields. -->
 <style>
 html{-webkit-touch-callout:none}
 body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
 #menu,#gate,#hud,#grHud,#endScreen,#pauseScreen{user-select:none;-webkit-user-select:none}
 input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:text}
-#rbRotate{position:fixed;inset:0;z-index:99990;display:none;background:rgba(7,9,15,.93);color:#efe1bd;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}
-#rbRotate.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-#rbRotate .rbRotIcon{animation:rbRotTilt 2.2s ease-in-out infinite}
-@keyframes rbRotTilt{0%,20%{transform:rotate(0deg)}55%,100%{transform:rotate(90deg)}}
-#rbRotate b{font-size:22px;letter-spacing:.14em;color:#ffe9b0}
-#rbRotate span{font-size:14px;color:#cbbd97;letter-spacing:.06em}
-@media (prefers-reduced-motion:reduce){#rbRotate .rbRotIcon{animation:none;transform:rotate(90deg)}}
+.rbLand{inset:auto!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center}
 </style>
-<div id="rbRotate" aria-hidden="true">
-  <div class="rbRotIcon"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#f3d28d" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg></div>
-  <b>ROTATE YOUR DEVICE</b>
-  <span>RuneBlade is played in landscape</span>
-</div>
 <script>
 (function(){
-  function tryLock(){ try{ if(screen.orientation&&screen.orientation.lock){ var p=screen.orientation.lock('landscape'); if(p&&p.catch)p.catch(function(){}); } }catch(e){} }
-  document.addEventListener('pointerdown', function h(){ tryLock(); document.removeEventListener('pointerdown', h); });
-  var ov=document.getElementById('rbRotate');
+  var ELS=['menu','rb217Modal','rb3dOverlay'];
   function upd(){
+    var sw=document.getElementById('stageWrap');
     var portrait=window.innerHeight>window.innerWidth;
+    var gate=document.getElementById('gate');
+    var gateUp=!!(gate&&!gate.classList.contains('hidden')&&gate.getClientRects().length);
+    var menu=document.getElementById('menu');
+    var menuUp=!!(menu&&!menu.classList.contains('hidden'));
     var fs=document.getElementById('fightStage');
-    var inForcedFight=!!(fs&&fs.classList.contains('forced'));
-    var on=portrait&&!inForcedFight;
-    ov.classList.toggle('on', on);
-    ov.setAttribute('aria-hidden', on?'false':'true');
+    var fightForced=!!(fs&&fs.classList.contains('forced'));
+    var on=portrait&&!gateUp&&(menuUp||fightForced);
+    for(var i=0;i<ELS.length;i++){
+      var el=document.getElementById(ELS[i]); if(!el) continue;
+      if(on){
+        el.classList.add('rbLand');
+        if(el.id==='menu'&&sw){ el.style.width=sw.clientHeight+'px'; el.style.height=sw.clientWidth+'px'; }
+        else { el.style.width=window.innerHeight+'px'; el.style.height=window.innerWidth+'px'; }
+      } else {
+        el.classList.remove('rbLand'); el.style.width=''; el.style.height='';
+      }
+    }
   }
   window.addEventListener('resize', upd);
   window.addEventListener('orientationchange', upd);
-  setInterval(upd, 700); upd();
+  setInterval(upd, 600); upd();
   document.addEventListener('contextmenu', function(e){ if(!e.target.closest('input,textarea,select,[contenteditable]')) e.preventDefault(); });
   document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
   document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
@@ -21178,6 +21180,7 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   document.addEventListener('dblclick', function(e){ e.preventDefault(); });
 })();
 </script>
+
 
 </body>
 <style id="rb211Arcane">
