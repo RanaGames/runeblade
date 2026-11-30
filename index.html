@@ -20944,6 +20944,179 @@ window.__rbBootReady=true;
 })();
 </script>
 
+<!-- RBREAL LAYER (additive, Muse): the REAL 3D models of Storm Knight + Shadow Duelist
+     where the game only poses figures — a hero view over the Fighter Select showcase while
+     one of them is selected, and a winner's view at the top of the end-of-match card.
+     Fights, saves and the game's own pedestal are untouched; any failure hides the layer. -->
+<script>
+(function(){
+  var MODELS={
+    stormknight:{url:'models/storm-knight-coloured.glb',name:'STORM KNIGHT',title:'THE TEMPEST WALL',color:0x57b6ff,h:1.94},
+    shadowduelist:{url:'models/shadow-duelist-coloured.glb',name:'SHADOW DUELIST',title:'THE SILENT EDGE',color:0xc9cedb,h:1.82}
+  };
+  var THREE=null, GLTFLoader=null, RoomEnvironment=null, booted=false, ready=false, dead=false;
+  var rawScenes={}, stages={};
+  function $(id){ return document.getElementById(id); }
+  function selectedNewChar(){
+    var k=$('pickStormknight'), d=$('pickShadowduelist');
+    if(k&&k.classList.contains('selK')) return 'stormknight';
+    if(d&&d.classList.contains('selU')) return 'shadowduelist';
+    return null;
+  }
+  function versusOn(){ var p=$('panelVersus'); return !!(p&&p.classList.contains('on')); }
+  function winnerNewChar(){
+    var es=$('endScreen'); if(!es||es.classList.contains('hidden')) return null;
+    var st=$('endStats'); if(!st) return null;
+    var t=st.textContent||'';
+    if(t.indexOf('STORM KNIGHT')>=0) return 'stormknight';
+    if(t.indexOf('SHADOW DUELIST')>=0) return 'shadowduelist';
+    return null;
+  }
+  function ensureDom(){
+    var sc=$('showcase'), cap=$('showcaseCap');
+    if(sc&&!$('rbRealShowCanvas')){
+      var cv=document.createElement('canvas'); cv.id='rbRealShowCanvas';
+      cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none';
+      if(cap){ sc.insertBefore(cv,cap); cap.style.zIndex='2'; } else sc.appendChild(cv);
+    }
+    var card=$('endCard');
+    if(card&&!$('rbRealWinWrap')){
+      var wrap=document.createElement('div'); wrap.id='rbRealWinWrap';
+      wrap.style.cssText='display:none;margin:0 0 8px';
+      var cv2=document.createElement('canvas'); cv2.id='rbRealWinCanvas';
+      cv2.style.cssText='width:100%;height:250px;display:block';
+      wrap.appendChild(cv2); card.insertBefore(wrap, card.firstChild);
+    }
+  }
+  function loadChar(ch){
+    if(!GLTFLoader||rawScenes[ch]||loadChar[ch]) return;
+    loadChar[ch]=true;
+    try{
+      new GLTFLoader().load(MODELS[ch].url, function(gltf){ rawScenes[ch]=gltf.scene; },
+        undefined, function(){ loadChar[ch]=false; });
+    }catch(e){ loadChar[ch]=false; }
+  }
+  function makeStage(canvas){
+    var renderer=new THREE.WebGLRenderer({canvas:canvas, alpha:true, antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    var scene=new THREE.Scene();
+    if(RoomEnvironment){ try{ var pmrem=new THREE.PMREMGenerator(renderer);
+      scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture; }catch(e){} }
+    var cam=new THREE.PerspectiveCamera(34,2,0.1,60);
+    cam.position.set(0,1.5,5.4); cam.lookAt(0,0.98,0);
+    scene.add(new THREE.HemisphereLight(0xbfd4ff,0x2a140d,1.35));
+    var key=new THREE.DirectionalLight(0xffffff,1.7); key.position.set(2.5,4.5,4); scene.add(key);
+    var rim=new THREE.DirectionalLight(0xff8a50,0.9); rim.position.set(-3.5,1.6,-2.5); scene.add(rim);
+    var fill=new THREE.DirectionalLight(0x7db8ff,0.55); fill.position.set(-2,2,3.5); scene.add(fill);
+    var spin=new THREE.Group(); scene.add(spin);
+    return {renderer:renderer, scene:scene, cam:cam, spin:spin, ch:null, t:Math.random()*10};
+  }
+  function setModel(stage, ch){
+    while(stage.spin.children.length) stage.spin.remove(stage.spin.children[0]);
+    var M=MODELS[ch];
+    var ped=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.78,0.14,28),
+      new THREE.MeshStandardMaterial({color:0x1b1b22, roughness:0.4, metalness:0.85}));
+    ped.position.y=0.07; stage.spin.add(ped);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.018,8,48),
+      new THREE.MeshBasicMaterial({color:M.color}));
+    ring.rotation.x=Math.PI/2; ring.position.y=0.145; stage.spin.add(ring);
+    var model=rawScenes[ch].clone(true);
+    model.traverse(function(o){ if(o.isMesh) o.frustumCulled=false; });
+    var box=new THREE.Box3().setFromObject(model);
+    var size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
+    var holder=new THREE.Group();
+    if(size.y>0.01){ model.scale.setScalar(M.h/size.y); }
+    model.position.set(-center.x*(M.h/size.y), -box.min.y*(M.h/size.y)+0.14, -center.z*(M.h/size.y));
+    holder.add(model); stage.spin.add(holder);
+    stage.ch=ch;
+  }
+  function stageFor(kind, canvas){
+    if(!stages[kind]) stages[kind]=makeStage(canvas);
+    return stages[kind];
+  }
+  var capOrig=null;
+  function poll(){
+    if(dead) return;
+    ensureDom();
+    var scCh = versusOn() ? selectedNewChar() : null;
+    var wnCh = winnerNewChar();
+    var showCv=$('rbRealShowCanvas'), winWrap=$('rbRealWinWrap'), cap=$('showcaseCap');
+    var pedCv=$('pedCanvas');
+    if(!scCh && !wnCh){
+      if(showCv) showCv.style.display='none';
+      if(pedCv) pedCv.style.visibility='';
+      if(winWrap) winWrap.style.display='none';
+      if(cap&&capOrig!==null){ cap.textContent=capOrig; }
+      return;
+    }
+    if(!ready){ boot(); return; }
+    if(scCh){
+      loadChar(scCh);
+      if(rawScenes[scCh]&&showCv){
+        var st=stageFor('show', showCv);
+        if(st.ch!==scCh) setModel(st, scCh);
+        showCv.style.display='block';
+        if(pedCv) pedCv.style.visibility='hidden';
+        if(cap){ if(capOrig===null) capOrig=cap.textContent;
+          cap.textContent=MODELS[scCh].name+' — '+MODELS[scCh].title+' · HIS TRUE 3D FORM'; }
+      }
+    } else {
+      if(showCv) showCv.style.display='none';
+      if(pedCv) pedCv.style.visibility='';
+      if(cap&&capOrig!==null){ cap.textContent=capOrig; }
+    }
+    if(wnCh){
+      loadChar(wnCh);
+      var winCv=$('rbRealWinCanvas');
+      if(rawScenes[wnCh]&&winWrap&&winCv){
+        var st2=stageFor('win', winCv);
+        if(st2.ch!==wnCh) setModel(st2, wnCh);
+        winWrap.style.display='block';
+      }
+    } else if(winWrap){ winWrap.style.display='none'; }
+  }
+  var lastT=0;
+  function loop(ts){
+    requestAnimationFrame(loop);
+    if(dead||!booted) return;
+    var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
+    if(document.hidden) return;
+    for(var k in stages){
+      var st=stages[k], cv=st.renderer.domElement;
+      if(!st.ch||cv.clientWidth===0) continue;
+      if(cv.style.display==='none') continue;
+      var w=cv.clientWidth, h=cv.clientHeight;
+      if(w>0&&h>0){
+        if(cv.width!==Math.round(w*st.renderer.getPixelRatio())||cv.height!==Math.round(h*st.renderer.getPixelRatio())){
+          st.renderer.setSize(w,h,false); st.cam.aspect=w/h; st.cam.updateProjectionMatrix();
+        }
+        st.t+=dt; st.spin.rotation.y+=dt*0.55;
+        st.spin.position.y=Math.sin(st.t*1.4)*0.02;
+        try{ st.renderer.render(st.scene, st.cam); }catch(e){ dead=true; }
+      }
+    }
+  }
+  async function boot(){
+    if(booted||dead) return; booted=true;
+    try{
+      if(!document.querySelector('script[type="importmap"]')){
+        var im=document.createElement('script'); im.type='importmap';
+        im.textContent=JSON.stringify({imports:{
+          'three':'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+          'three/addons/':'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/'}});
+        document.head.appendChild(im);
+      }
+      THREE=await import('three');
+      GLTFLoader=(await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader;
+      RoomEnvironment=(await import('three/addons/environments/RoomEnvironment.js')).RoomEnvironment;
+      ready=true;
+      requestAnimationFrame(loop);
+    }catch(e){ dead=true; }
+  }
+  setInterval(poll, 500);
+})();
+</script>
+
 </body>
 <style id="rb211Arcane">
 #fightStage #controls #rbDualStack #forceStrip .fslot[data-arcane]{border-color:#a5a8e1;background:radial-gradient(ellipse at 50% 25%,#394666,#111725 80%);color:#e5eaff;position:relative;}
