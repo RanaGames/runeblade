@@ -21133,6 +21133,52 @@ window.__rbBootReady=true;
 </style>
 
 
+<!-- RBLAND (additive, Muse): strict landscape past the splash + touch protections.
+     In portrait a rotate blocker covers everything EXCEPT a live duel, where the game's
+     own forced-rotation already presents the fight in landscape. Protections: no copy
+     callout, no long-press menu, no pinch/double-tap zoom, no tap highlight/selection. -->
+<style>
+html{-webkit-touch-callout:none}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
+#menu,#gate,#hud,#grHud,#endScreen,#pauseScreen{user-select:none;-webkit-user-select:none}
+input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:text}
+#rbRotate{position:fixed;inset:0;z-index:99990;display:none;background:rgba(7,9,15,.93);color:#efe1bd;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}
+#rbRotate.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#rbRotate .rbRotIcon{animation:rbRotTilt 2.2s ease-in-out infinite}
+@keyframes rbRotTilt{0%,20%{transform:rotate(0deg)}55%,100%{transform:rotate(90deg)}}
+#rbRotate b{font-size:22px;letter-spacing:.14em;color:#ffe9b0}
+#rbRotate span{font-size:14px;color:#cbbd97;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){#rbRotate .rbRotIcon{animation:none;transform:rotate(90deg)}}
+</style>
+<div id="rbRotate" aria-hidden="true">
+  <div class="rbRotIcon"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#f3d28d" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg></div>
+  <b>ROTATE YOUR DEVICE</b>
+  <span>RuneBlade is played in landscape</span>
+</div>
+<script>
+(function(){
+  function tryLock(){ try{ if(screen.orientation&&screen.orientation.lock){ var p=screen.orientation.lock('landscape'); if(p&&p.catch)p.catch(function(){}); } }catch(e){} }
+  document.addEventListener('pointerdown', function h(){ tryLock(); document.removeEventListener('pointerdown', h); });
+  var ov=document.getElementById('rbRotate');
+  function upd(){
+    var portrait=window.innerHeight>window.innerWidth;
+    var fs=document.getElementById('fightStage');
+    var inForcedFight=!!(fs&&fs.classList.contains('forced'));
+    var on=portrait&&!inForcedFight;
+    ov.classList.toggle('on', on);
+    ov.setAttribute('aria-hidden', on?'false':'true');
+  }
+  window.addEventListener('resize', upd);
+  window.addEventListener('orientationchange', upd);
+  setInterval(upd, 700); upd();
+  document.addEventListener('contextmenu', function(e){ if(!e.target.closest('input,textarea,select,[contenteditable]')) e.preventDefault(); });
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+  document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
+  document.addEventListener('touchmove', function(e){ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
+  document.addEventListener('dblclick', function(e){ e.preventDefault(); });
+})();
+</script>
+
 </body>
 <style id="rb211Arcane">
 #fightStage #controls #rbDualStack #forceStrip .fslot[data-arcane]{border-color:#a5a8e1;background:radial-gradient(ellipse at 50% 25%,#394666,#111725 80%);color:#e5eaff;position:relative;}
