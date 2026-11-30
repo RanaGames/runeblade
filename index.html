@@ -437,7 +437,7 @@ window.addEventListener('error',function(e){if(!window.__rbBootReady&&e.message)
       .pick h2{font-family:"Cinzel",serif; margin:4px 0 2px; font-size:clamp(17px,3.4vw,22px); letter-spacing:.05em;}
       .pick p{margin:0 0 8px; color:var(--mut); font-size:13.5px; line-height:1.35; min-height:36px;}
       .pickBtn{width:100%; border-radius:3px; border:1px solid var(--mgold-line); background:linear-gradient(180deg, #221f1b, #100e11); color:var(--cream); font-weight:700; letter-spacing:.12em; font-size:14px; box-shadow:inset 0 1px 0 rgba(239,220,171,.12);}
-      .pick.selV .pickBtn,.pick.selO .pickBtn,.pick.selM .pickBtn,.pick.selA .pickBtn,.pick.selD .pickBtn,.pick.selS .pickBtn,.pick.selI .pickBtn{background:linear-gradient(180deg, #e8d5a2, #c8ab6d); color:#17130a; border-color:var(--mgold-hi);}
+      .pick.selV .pickBtn,.pick.selO .pickBtn,.pick.selM .pickBtn,.pick.selA .pickBtn,.pick.selD .pickBtn,.pick.selS .pickBtn,.pick.selI .pickBtn,.pick.selK .pickBtn,.pick.selU .pickBtn{background:linear-gradient(180deg, #e8d5a2, #c8ab6d); color:#17130a; border-color:var(--mgold-hi);}
       .vsBadge{align-self:center; font-family:"Cinzel",serif; font-weight:800; font-size:24px; color:var(--mgold-hi); text-shadow:0 0 14px rgba(216,191,138,.55);}
       .diffRow{display:flex; gap:8px; justify-content:center; margin:16px 0 4px; flex-wrap:wrap; align-items:center;}
       .diffRow .lab{font-family:"Cinzel",serif; font-size:11.5px; font-weight:700; letter-spacing:.2em; color:var(--mgold);}
@@ -1444,7 +1444,7 @@ body #finxHud .finxTitle{top:8%;font:800 clamp(23px,5vw,42px)/1.1 Georgia;color:
                   <p class="hmIntro">Master the blade. Wield ancient runes. Claim your crown.</p>
                   <div class="hmHighlights">
                     <span class="hmChip">66 RUNES</span>
-                    <span class="hmChip">7 HEROES</span>
+                    <span class="hmChip">9 HEROES</span>
                     <span class="hmChip">RANKED ONLINE</span>
                     <span class="hmChip">64-ANGLE COMBAT</span>
                   </div>
@@ -1563,6 +1563,24 @@ body #finxHud .finxTitle{top:8%;font:800 clamp(23px,5vw,42px)/1.1 Georgia;color:
                     <p>The man from The Dale, handed a runeblade: black puffer, hood up, no formal training and no fear. His <b>padded jacket</b> soaks 15% of the posture damage he takes, and his <b>heavy hands</b> deal 25% more posture damage. Special: <b>Arcane Push</b>. Alt: <b>Blade Throw</b>.</p>
                     <div class="statGrid" id="statInaam"></div></details>
                     <button class="pickBtn" id="btnInaam">PLAY AS INAAM</button>
+                  </div>
+                  <div class="pick" id="pickStormknight">
+                    <canvas id="prevStormknight" width="300" height="380"></canvas>
+                    <h2 style="color:#6fc2ff;">STORM KNIGHT</h2>
+                    <div class="role">ROLE — TEMPEST WALL · SLOW, CRUSHING HEAVIES · STORM HEX AND A THROWN GREATSWORD</div>
+                    <details class="rbFighterDetails"><summary>Fighter details &amp; powers</summary>
+                    <p>The Storm Knight: dark plate etched with living runes, a storm bound into steel. The deepest health and posture pools on the roster, and lightning in his special slot. Special: <b>Storm Hex</b>. Alt: <b>Blade Throw</b>.</p>
+                    <div class="statGrid" id="statStormknight"></div></details>
+                    <button class="pickBtn" id="btnStormknight">PLAY AS STORM KNIGHT</button>
+                  </div>
+                  <div class="pick" id="pickShadowduelist">
+                    <canvas id="prevShadowduelist" width="300" height="380"></canvas>
+                    <h2 style="color:#c9cedb;">SHADOW DUELIST</h2>
+                    <div class="role">ROLE — SILENT EDGE · 9-FRAME LIGHTS, SECOND ONLY TO NYRA · BINDS HIS MARK, THEN STRIKES</div>
+                    <details class="rbFighterDetails"><summary>Fighter details &amp; powers</summary>
+                    <p>The Shadow Duelist: a hooded blade in black leather and silver trim, curved saber in hand. He throws his blade, binds his mark — and is already behind you. Special: <b>Blade Throw</b>. Alt: <b>Binding Hex</b>.</p>
+                    <div class="statGrid" id="statShadowduelist"></div></details>
+                    <button class="pickBtn" id="btnShadowduelist">PLAY AS SHADOW DUELIST</button>
                   </div>
                 </div>
                 <div class="setupHead">YOUR SETUP &mdash; AT A GLANCE</div>
@@ -1845,7 +1863,7 @@ body #finxHud .finxTitle{top:8%;font:800 clamp(23px,5vw,42px)/1.1 Georgia;color:
                 <div class="phead"><button class="backBtn" type="button">&#8249; MENU</button><h2 class="ptitle"><span class="sw">LOCAL VERSUS</span> &mdash; TWO PLAYERS, ONE DEVICE</h2></div>
                 <p class="psub">Same-device 2P. No CPU fights in this mode &mdash; the second fighter is driven entirely by Player 2&rsquo;s own input channel. Best of 3 rounds, like every duel.</p>
                 <div class="setRow"><span class="slab">PLAYER 1</span><span id="localP1">DRAKTHAR</span><span class="sdesc">P1&rsquo;s fighter and blade are set in Fighter Select. P1 keeps the usual controls: touch, or A/D move &middot; W jump &middot; J/K rotate sword &middot; V kick &middot; U/I/O spell slots. (In Local Versus the arrow keys belong to P2.)</span></div>
-                <div class="setRow"><span class="slab">PLAYER 2 FIGHTER</span><span><button class="dbtn p2charBtn" data-p2char="vader">DRAKTHAR</button> <button class="dbtn p2charBtn" data-p2char="obi">ELDRYN</button> <button class="dbtn p2charBtn" data-p2char="maul">VORGRATH</button> <button class="dbtn p2charBtn" data-p2char="ahsoka">NYRA</button> <button class="dbtn p2charBtn" data-p2char="dooku">SAHIR</button> <button class="dbtn p2charBtn" data-p2char="sidious">MORVANE</button> <button class="dbtn p2charBtn" data-p2char="inaam">INAAM</button></span><span class="sdesc">Mirror picks are allowed.</span></div>
+                <div class="setRow"><span class="slab">PLAYER 2 FIGHTER</span><span><button class="dbtn p2charBtn" data-p2char="vader">DRAKTHAR</button> <button class="dbtn p2charBtn" data-p2char="obi">ELDRYN</button> <button class="dbtn p2charBtn" data-p2char="maul">VORGRATH</button> <button class="dbtn p2charBtn" data-p2char="ahsoka">NYRA</button> <button class="dbtn p2charBtn" data-p2char="dooku">SAHIR</button> <button class="dbtn p2charBtn" data-p2char="sidious">MORVANE</button> <button class="dbtn p2charBtn" data-p2char="inaam">INAAM</button> <button class="dbtn p2charBtn" data-p2char="stormknight">STORM KNIGHT</button> <button class="dbtn p2charBtn" data-p2char="shadowduelist">SHADOW DUELIST</button></span><span class="sdesc">Mirror picks are allowed.</span></div>
                 <div class="setRow rb219Legacy" aria-hidden="true" inert><span class="slab">PLAYER 2 FORM</span><span><button class="dbtn" id="p2FormBtn">FORM III</button></span><span class="sdesc">Tap to cycle P2&rsquo;s starting form (unlocked forms only). Mid-fight, P2 cycles forms with Enter.</span></div>
                 <div class="setRow"><span class="slab">PLAYER 2 BLADE</span><span><button class="dbtn" id="p2HiltBtn">HILT: STANDARD</button> <button class="dbtn" id="p2CrystalBtn">CRYSTAL: BLUE</button></span><span class="sdesc">Tap to cycle P2&rsquo;s hilt and crystal (unlocked parts only). In a mirror match both fighters share that duelist&rsquo;s blade build.</span></div>
                 <div class="setRow"><span class="slab">P2 TOUCH CLUSTER</span><button class="togBtn off" id="setP2Touch2">P2 TOUCH: OFF</button><span class="sdesc">Optional, OFF by default: a small mirrored touch cluster (move / jump / light / heavy / block) for P2 at the top-centre of the duel. The same switch lives in Settings.</span></div>
@@ -8061,13 +8079,20 @@ three/build/three.module.js:
          street brawler handed a saber. Standard costs, standard
          mechanics; his difference is two traits (PADDED JACKET /
          HEAVY HANDS, in the sim's posture channels) and his figure. */
-      inaam:{name:'INAAM',short:'INAAM',color:'#ff8a2a',blade:'#ff8a2a',specName:'ARCANE PUSH',altName:'BLADE THROW',specCost:30,altCost:30}
+      inaam:{name:'INAAM',short:'INAAM',color:'#ff8a2a',blade:'#ff8a2a',specName:'ARCANE PUSH',altName:'BLADE THROW',specCost:30,altCost:30},
+      /* STORM KNIGHT + SHADOW DUELIST (user order 2026-11-29): the two
+         3D-showcase champions join the roster as full CharacterData.
+         Their coloured GLBs live in the 3D Champions showcase; in a
+         duel they fight through the same fantasy figure system as the
+         original six. Rivals: each is the other's default opponent. */
+      stormknight:{name:'STORM KNIGHT',short:'STORM KNIGHT',color:'#6fc2ff',blade:'#57b6ff',specName:'STORM HEX',altName:'BLADE THROW',specCost:30,altCost:30},
+      shadowduelist:{name:'SHADOW DUELIST',short:'DUELIST',color:'#c9cedb',blade:'#dfe6f2',specName:'BLADE THROW',altName:'BINDING HEX',specCost:30,altCost:40}
     };
-    const CHAR_IDS=['vader','obi','maul','ahsoka','dooku','sidious','inaam'];
+    const CHAR_IDS=['vader','obi','maul','ahsoka','dooku','sidious','inaam','stormknight','shadowduelist'];
     /* VS CPU default opponent when the player has not named one
        (runs / local versus always name theirs explicitly) */
-    const CPU_DEFAULT={vader:'obi',obi:'vader',maul:'obi',ahsoka:'vader',dooku:'obi',sidious:'obi',inaam:'vader'};
-    const DEFAULT_SABERS={vader:{hilt:'standard',color:'red'},obi:{hilt:'standard',color:'blue'},maul:{hilt:'standard',color:'red'},ahsoka:{hilt:'standard',color:'white'},dooku:{hilt:'curved',color:'red'},sidious:{hilt:'standard',color:'red'},inaam:{hilt:'standard',color:'orange'}};
+    const CPU_DEFAULT={vader:'obi',obi:'vader',maul:'obi',ahsoka:'vader',dooku:'obi',sidious:'obi',inaam:'vader',stormknight:'shadowduelist',shadowduelist:'stormknight'};
+    const DEFAULT_SABERS={vader:{hilt:'standard',color:'red'},obi:{hilt:'standard',color:'blue'},maul:{hilt:'standard',color:'red'},ahsoka:{hilt:'standard',color:'white'},dooku:{hilt:'curved',color:'red'},sidious:{hilt:'standard',color:'red'},inaam:{hilt:'standard',color:'orange'},stormknight:{hilt:'standard',color:'blue'},shadowduelist:{hilt:'curved',color:'white'}};
     /* ================= STAGE 1: TUNING (ONE PLACE) =================
        All combat timing is expressed in 60 ticks/sec frames. The
        simulation runs at a fixed timestep (SIM_STEP) from an
@@ -8393,7 +8418,13 @@ three/build/three.module.js:
       /* Inaam: a brawler's table — honest lights, a heavy that leans
          on the guard (the HEAVY HANDS trait adds its posture bite in
          startAttack, on top of this table's 24) */
-      inaam: buildMoves({ls:11,ld:6,lp:10,lr:13,hs:23,hd:13,hp:24,hr:25})
+      inaam: buildMoves({ls:11,ld:6,lp:10,lr:13,hs:23,hd:13,hp:24,hr:25}),
+      /* Storm Knight: deliberate lights, a heavy that leans on the
+         guard like a falling wall (26 posture) */
+      stormknight: buildMoves({ls:12,ld:6,lp:12,lr:14,hs:24,hd:14,hp:26,hr:26}),
+      /* Shadow Duelist: 9f lights — only Nyra is faster — paid for
+         with the lightest damage on the roster */
+      shadowduelist: buildMoves({ls:9, ld:5,lp:8, lr:11,hs:20,hd:11,hp:16,hr:21})
     };
     /* casts keep the shipped timing, expressed through the same shape */
     function castDef(f,kind){
@@ -8502,10 +8533,26 @@ three/build/three.module.js:
         signaturePowers:['pull','push','saber throw'],affinityForm:'V',
         animSet:{idle:'code-posed guard (supplied GLB, pivot rig)',locomotion:'pose-driven',cast:'raised-hand pose',note:'user-supplied character GLB (unrigged part kit — buildInaamRig builds the pivots); saber socketed to the built right-wrist pivot'},
         comboChain:['light','light2','light3','heavy'],
-        finisher:{id:'street_verdict',name:'STREET VERDICT',trigger:{type:'heavy_riposte',minFoeHpPct:15,forms:['V','VII']},built:true}}
+        finisher:{id:'street_verdict',name:'STREET VERDICT',trigger:{type:'heavy_riposte',minFoeHpPct:15,forms:['V','VII']},built:true}},
+      /* ---- STORM KNIGHT: HP 115 / posture 110 (the plate soaks
+         pressure), slow feet, a longsword's reach. Form III
+         affinity — the wall holds. */
+      stormknight:{char:'stormknight',moveSpeed:238,reachMul:1.12,moves:null,maxHp:115,maxPosture:110,bodyH:156,hScale:1.05,forceCostMul:1,
+        signaturePowers:['lightning','saber throw','pull'],affinityForm:'III',
+        animSet:{idle:'code-built plate guard (procedural figure)',locomotion:'pose-driven (drawn layer)',cast:'raised-hand pose',note:'code-built figure — his coloured GLB lives in the 3D Champions showcase'},
+        comboChain:['light','light2','light3','heavy'],
+        finisher:{id:'tempest_verdict',name:'TEMPEST VERDICT',trigger:{type:'heavy_riposte',minFoeHpPct:15,forms:['III','V']},built:true}},
+      /* ---- SHADOW DUELIST: fast feet and faster hands on a light
+         frame — 92 HP buys 300 speed. Form II affinity. */
+      shadowduelist:{char:'shadowduelist',moveSpeed:300,reachMul:1.0,moves:null,maxHp:92,maxPosture:90,bodyH:150,hScale:0.99,forceCostMul:1,
+        signaturePowers:['saber throw','bind','pull'],affinityForm:'II',
+        animSet:{idle:'code-built hooded guard (procedural figure)',locomotion:'pose-driven (drawn layer)',cast:'raised-hand pose',note:'code-built figure — his coloured GLB lives in the 3D Champions showcase'},
+        comboChain:['light','light2','light3','heavy'],
+        finisher:{id:'silent_edge',name:'SILENT EDGE',trigger:{type:'riposte',minFoeHpPct:15,forms:['II','IV']},built:true}}
     };
     PROFILES.vader.moves=MOVES.vader; PROFILES.obi.moves=MOVES.obi;
     PROFILES.maul.moves=MOVES.maul; PROFILES.ahsoka.moves=MOVES.ahsoka; PROFILES.dooku.moves=MOVES.dooku; PROFILES.sidious.moves=MOVES.sidious; PROFILES.inaam.moves=MOVES.inaam;
+    PROFILES.stormknight.moves=MOVES.stormknight; PROFILES.shadowduelist.moves=MOVES.shadowduelist;
     PROFILES.vader.maxHp=100; PROFILES.vader.maxPosture=100; PROFILES.vader.bodyH=150; PROFILES.vader.hScale=1; PROFILES.vader.forceCostMul=1;
     PROFILES.obi.maxHp=100; PROFILES.obi.maxPosture=100; PROFILES.obi.bodyH=150; PROFILES.obi.hScale=1; PROFILES.obi.forceCostMul=1;
     /* effective modifiers for a fighter RIGHT NOW: the form's mods,
@@ -8963,7 +9010,7 @@ three/build/three.module.js:
     var RB200={enabled:false,element:'none',crest:'none',request:false,match:null,record:{xp:{sword:0,bow:0,kick:0,thrust:0},wins:0,bosses:0,huntBest:0,huntClears:0,day:'',daily:0}};
     try{const a=JSON.parse(localStorage.getItem('rb200-v1')||'{}');if(a&&typeof a==='object'){RB200.enabled=a.enabled===true;RB200.element=['none','ember','frost','storm','shadow'].includes(a.element)?a.element:'none';RB200.crest=['none','sun','moon','thorn','crown'].includes(a.crest)?a.crest:'none';const r=a.record||{};for(const k of Object.keys(RB200.record.xp))RB200.record.xp[k]=Math.max(0,Math.min(1e9,Number(r.xp?.[k])||0));for(const k of ['wins','bosses','daily','huntBest','huntClears'])RB200.record[k]=Math.max(0,Math.min(1e9,Number(r[k])||0));RB200.record.day=typeof r.day==='string'?r.day:'';}}catch(e){}
     var RB210={designs:{},request:false};
-    try{const x=JSON.parse(localStorage.getItem('rb210-design-v1')||'{}');for(const ch of ['vader','obi','maul','ahsoka','dooku','sidious','inaam'])if(x[ch])RB210.designs[ch]=x[ch];}catch(e){}
+    try{const x=JSON.parse(localStorage.getItem('rb210-design-v1')||'{}');for(const ch of ['vader','obi','maul','ahsoka','dooku','sidious','inaam','stormknight','shadowduelist'])if(x[ch])RB210.designs[ch]=x[ch];}catch(e){}
     const RB212_FIELDS={"face": ["original", "sculpted"], "hairStyle": ["short", "swept", "long", "shaved"], "beard": ["none", "stubble", "short", "full"], "eyes": ["brown", "blue", "green", "grey"], "jaw": ["100"], "nose": ["100"], "eyeSpacing": ["100"], "faceLength": ["100"], "brow": ["100"], "build": ["100"], "shoulders": ["100"], "limbSize": ["100"], "depth": ["100"]};
     const RB210_DEFAULT={metal:'original',cape:'original',skin:'original',hair:'original',head:'original',glow:'original',mark:'original',...Object.fromEntries(Object.entries(RB212_FIELDS).map(([k,v])=>[k,v[0]]))};
     function rb210Design(ch){const d=RB212_PREVIEW.draft?.ch===ch?RB212_PREVIEW.draft.d:(RB210.designs[ch]||{}),v={...RB210_DEFAULT};for(const k of ['metal','cape','glow','skin','hair'])if(/^#[0-9a-f]{6}$/i.test(d[k]||''))v[k]=d[k];if(['circlet','helm','hood'].includes(d.head))v.head=d.head;if(['sun','moon','crown'].includes(d.mark))v.mark=d.mark;for(const [k,vs] of Object.entries(RB212_FIELDS)){if(vs[0]==='100'){const n=Number(d[k]);if(Number.isFinite(n)&&n>=80&&n<=120)v[k]=String(n);}else if(vs.includes(d[k]))v[k]=d[k];}return v;}
@@ -11315,6 +11362,12 @@ three/build/three.module.js:
         return;
       }
       if(caster.char==='ahsoka'){ resolvePull(caster,560); return; } /* her special IS Arcane Pull — at long range */
+      if(caster.char==='stormknight'){ resolveBolt(caster,true); return; } /* STORM HEX — signature lightning in the SPECIAL slot */
+      if(caster.char==='shadowduelist'){ /* BLADE THROW: the saber leaves his hand — the identical projectile to Drakthar's */
+        SFX.throwS();
+        projectiles.push({x:caster.x+caster.facing*46,y:caster.y-104,vx:caster.facing*760,owner:caster,t:0,spin:0,dir:caster.facing>0?'left':'right'});
+        return;
+      }
       resolvePush(caster); /* Eldryn */
     }
     function resolveAlt(caster){
@@ -11329,7 +11382,11 @@ three/build/three.module.js:
       }else if(caster.char==='inaam'){ // BLADE THROW — the brawler's ranged answer: the identical projectile to Drakthar's
         SFX.throwS();
         projectiles.push({x:caster.x+caster.facing*46,y:caster.y-104,vx:caster.facing*760,owner:caster,t:0,spin:0,dir:caster.facing>0?'left':'right'});
-      }else if(caster.char==='sidious'){ resolveChoke(caster); return; } /* the Emperor's other hand */
+      }else if(caster.char==='stormknight'){ // BLADE THROW — the greatsword leaves his hand: the identical projectile to Drakthar's
+        SFX.throwS();
+        projectiles.push({x:caster.x+caster.facing*46,y:caster.y-104,vx:caster.facing*760,owner:caster,t:0,spin:0,dir:caster.facing>0?'left':'right'});
+      }else if(caster.char==='shadowduelist'){ resolveChoke(caster); return; } /* BINDING HEX — the assassin binds his mark */
+      else if(caster.char==='sidious'){ resolveChoke(caster); return; } /* the Emperor's other hand */
       else if(caster.char==='maul'||caster.char==='ahsoka'){ resolvePush(caster); return; }
       else{ // REPULSE (Eldryn)
         SFX.force(); ring(caster.x,caster.y-90,bladeCol(caster),150); sparks(caster.x,caster.y-90,bladeCol(caster),22,420);
@@ -12168,7 +12225,7 @@ three/build/three.module.js:
       random:'RANDOM — one of six archetypes, rolled fresh each match. The results screen and CPU plate identify the selected style.'
     };
     let aiArchSel='auto';
-    function archForChar(ch){ return ({vader:'power',maul:'aggro',inaam:'aggro',sidious:'force',obi:'precision',ahsoka:'feint',dooku:'counter'})[ch]||'counter'; }
+    function archForChar(ch){ return ({vader:'power',maul:'aggro',inaam:'aggro',sidious:'force',obi:'precision',ahsoka:'feint',dooku:'counter',stormknight:'power',shadowduelist:'feint'})[ch]||'counter'; }
     function resolveArchetype(){
       if(Object.hasOwn(ARCHETYPES,aiArchSel))return aiArchSel;
       if(aiArchSel==='random'){const ids=Object.keys(ARCHETYPES);return ids[(Math.random()*ids.length)|0];}
@@ -12334,7 +12391,9 @@ three/build/three.module.js:
       ahsoka:Object.freeze({name:'Moonlit Feints',range:1,pace:.88,phrase:3,heavy:.68,attack:1.02,feint:1.35,evade:1.18,kick:.85,meet:1.0,lead:.38,alternate:.92,reset:.92}),
       dooku:Object.freeze({name:'Precision Riposte',range:9,pace:.72,phrase:2,heavy:.85,attack:.93,feint:1.03,evade:1.10,kick:.65,meet:1.18,lead:0,alternate:.65,reset:1.25}),
       sidious:Object.freeze({name:'Tempest Footwork',range:10,pace:.80,phrase:2,heavy:.80,attack:.94,feint:1.12,evade:1.30,kick:.65,meet:.88,lead:-.42,alternate:.88,reset:1.02}),
-      inaam:Object.freeze({name:'Undaunted Brawler',range:-12,pace:.87,phrase:2,heavy:1.12,attack:1.04,feint:.85,evade:.82,kick:1.65,meet:.97,lead:-.35,alternate:.69,reset:.96})
+      inaam:Object.freeze({name:'Undaunted Brawler',range:-12,pace:.87,phrase:2,heavy:1.12,attack:1.04,feint:.85,evade:.82,kick:1.65,meet:.97,lead:-.35,alternate:.69,reset:.96}),
+      stormknight:Object.freeze({name:'Tempest Bulwark',range:-2,pace:.84,phrase:2,heavy:1.30,attack:.98,feint:.60,evade:.62,kick:1.20,meet:1.15,lead:-.50,alternate:.70,reset:1.20}),
+      shadowduelist:Object.freeze({name:'Silent Edge',range:4,pace:.95,phrase:3,heavy:.80,attack:1.10,feint:1.30,evade:1.25,kick:.80,meet:1.05,lead:.45,alternate:.90,reset:.90})
     });
     function rb131Style(f){return aiArchSel==='auto'&&!RBR.playback?RB131_STYLES[f?.char]||null:null;}
     function rb131Tactics(f,A,arch){
@@ -13547,7 +13606,9 @@ three/build/three.module.js:
       maul:{metal:0x483738,edge:0xbaa17b,cloth:0x78302b,skin:0xb17c59,style:'horn',width:1.08},
       ahsoka:{metal:0x393343,edge:0xc9a1d8,cloth:0x552b71,skin:0xc69476,style:'rogue',width:.88},
       dooku:{metal:0x9a8463,edge:0xe2c17c,cloth:0x7b3131,skin:0xb98253,style:'desert',width:.98},
-      sidious:{metal:0x353044,edge:0xa68ac5,cloth:0x292039,skin:0xaeb09f,style:'hood',width:.85}
+      sidious:{metal:0x353044,edge:0xa68ac5,cloth:0x292039,skin:0xaeb09f,style:'hood',width:.85},
+      stormknight:{metal:0x2b3444,edge:0x57b6ff,cloth:0x1c2735,skin:0xb98969,style:'crown',width:1.12},
+      shadowduelist:{metal:0x23242c,edge:0xb9c2d4,cloth:0x0d0d12,skin:0xc9a186,style:'hood',width:.95}
     };
     const fantasyFight={P:null,C:null};
     // One independent render rig for each Warbound slot, including mirror matches.
@@ -13610,7 +13671,7 @@ three/build/three.module.js:
       runeReflection=new THREE.CanvasTexture(c);runeReflection.mapping=THREE.EquirectangularReflectionMapping;runeReflection.colorSpace=THREE.SRGBColorSpace;return runeReflection;
     }
     /* Runeforged weapons: the silhouette is cosmetic, normalized to the original blade length. */
-    function rb72Profile(ch){return ({vader:[[0,.052],[.13,.074],[.25,.052],[.7,.047],[.83,.063],[1,0]],obi:[[0,.041],[.15,.052],[.62,.043],[.85,.03],[1,0]],maul:[[0,.035],[.16,.055],[.27,.035],[.72,.048],[.85,.036],[1,0]],ahsoka:[[0,.032],[.17,.047],[.46,.038],[.76,.03],[1,0]],dooku:[[0,.04],[.12,.061],[.3,.04],[.7,.029],[1,0]],sidious:[[0,.036],[.1,.058],[.24,.033],[.45,.05],[.62,.027],[.83,.046],[1,0]],inaam:[[0,.045],[.12,.057],[.75,.035],[1,0]]})[ch]||[[0,.045],[.15,.055],[.8,.035],[1,0]];}
+    function rb72Profile(ch){return ({vader:[[0,.052],[.13,.074],[.25,.052],[.7,.047],[.83,.063],[1,0]],obi:[[0,.041],[.15,.052],[.62,.043],[.85,.03],[1,0]],maul:[[0,.035],[.16,.055],[.27,.035],[.72,.048],[.85,.036],[1,0]],ahsoka:[[0,.032],[.17,.047],[.46,.038],[.76,.03],[1,0]],dooku:[[0,.04],[.12,.061],[.3,.04],[.7,.029],[1,0]],sidious:[[0,.036],[.1,.058],[.24,.033],[.45,.05],[.62,.027],[.83,.046],[1,0]],inaam:[[0,.045],[.12,.057],[.75,.035],[1,0]],stormknight:[[0,.05],[.14,.07],[.3,.05],[.72,.045],[.86,.06],[1,0]],shadowduelist:[[0,.038],[.16,.052],[.5,.036],[.84,.028],[1,0]]})[ch]||[[0,.045],[.15,.055],[.8,.035],[1,0]];}
     function rb72Shape(ch,length=1){const p=rb72Profile(ch),sh=new THREE.Shape();sh.moveTo(-p[0][1],0);for(let i=1;i<p.length;i++)sh.lineTo(-p[i][1],p[i][0]*length);for(let i=p.length-2;i>=0;i--)sh.lineTo(p[i][1],p[i][0]*length);sh.closePath();return sh;}
     // 8.2: original champion heraldry; presentation only.
     const RB82_CHAMPIONS={
@@ -13620,7 +13681,9 @@ three/build/three.module.js:
       ahsoka:{title:'The Moonlit Dancer',color:'#e3c4ff',pose:'spin',cry:'MOONLIGHT TRIUMPH',paths:[[[.75,-.9],[-.65,-.6],[-.95,0],[-.65,.6],[.75,.9]],[[.25,-.45],[.65,0],[.25,.45]]]},
       dooku:{title:'The Sunsteel Duelist',color:'#ffd38a',pose:'salute',cry:'HONOUR ASCENDANT',paths:[[[ -1,0],[0,-1],[1,0],[0,1],[-1,0]],[[0,-.65],[0,.65]],[[ -.55,0],[.55,0]]]},
       sidious:{title:'The Veiled Tempest',color:'#b59aff',pose:'surge',cry:'THE TEMPEST REIGNS',paths:[[[ -.8,-.9],[.3,-.15],[-.15,.1],[.8,.9]],[[ -.9,.65],[0,.2],[.9,-.65]]]},
-      inaam:{title:'The Undaunted',color:'#ffb16a',pose:'pulse',cry:'NEVER YIELD',paths:[[[ -1,.7],[-1,-.5],[0,-1],[1,-.5],[1,.7],[0,1],[-1,.7]],[[ -.45,.1],[0,-.5],[.45,.1]]]} };
+      inaam:{title:'The Undaunted',color:'#ffb16a',pose:'pulse',cry:'NEVER YIELD',paths:[[[ -1,.7],[-1,-.5],[0,-1],[1,-.5],[1,.7],[0,1],[-1,.7]],[[ -.45,.1],[0,-.5],[.45,.1]]]},
+      stormknight:{title:'The Tempest Wall',color:'#57b6ff',pose:'rise',cry:'THE STORM ENDURES',paths:[[[0,-1],[.25,-.35],[-.1,.05],[.3,.35],[0,1]],[[-.7,-.6],[.7,-.6]],[[-.7,.6],[.7,.6]]]},
+      shadowduelist:{title:'The Silent Edge',color:'#c9cedb',pose:'strike',cry:'SEEN TOO LATE',paths:[[[-.9,-.7],[.9,.7]],[[.9,-.7],[-.9,.7]],[[0,-.9],[0,.9]]]} };
     function rb82Champion(ch){return RB82_CHAMPIONS[ch]||RB82_CHAMPIONS.vader;}
     function fantasyModel(ch){
       const p=FANTASY[ch]||wbInaamPalette, root=new THREE.Group(), w=p.width;
@@ -15297,8 +15360,8 @@ three/build/three.module.js:
       const vader=f.char==='vader';
       const ch=f.char;
       /* ROSTER palettes for the code-built figures */
-      const ROBE={maul:'#16131a',ahsoka:'#3d4a56',dooku:'#26201b',sidious:'#0c0c11',inaam:'#14151a'};
-      const LEGC={maul:'#0c0c10',ahsoka:'#2c343c',dooku:'#1a1512',sidious:'#0c0c10',inaam:'#83868c'};
+      const ROBE={maul:'#16131a',ahsoka:'#3d4a56',dooku:'#26201b',sidious:'#0c0c11',inaam:'#14151a',stormknight:'#232c3d',shadowduelist:'#101014'};
+      const LEGC={maul:'#0c0c10',ahsoka:'#2c343c',dooku:'#1a1512',sidious:'#0c0c10',inaam:'#83868c',stormknight:'#141a26',shadowduelist:'#0a0a0e'};
       const robeCol=vader?'#17171d':(ch==='obi'?'#cdbd97':(ROBE[ch]||'#cdbd97'));
       /* capes: Drakthar black, Sahir deep wine-brown */
       if(ch==='inaam'&&vader){ g.fillStyle='#0a0a0e'; g.beginPath(); g.moveTo(-6,hipY+6); g.quadraticCurveTo(-34,hipY+44,-26,-2); g.lineTo(-2,-4); g.closePath(); g.fill(); }
@@ -16807,7 +16870,7 @@ three/build/three.module.js:
     const prevVader=makeFighter('vader',150,false); prevVader.y=GROUND;
     const prevObi=makeFighter('obi',150,false); prevObi.y=GROUND; prevObi.facing=-1;
     const PREVIEWS=[['prevVader',prevVader],['prevObi',prevObi]];
-    for(const id of ['maul','ahsoka','dooku','sidious','inaam']){
+    for(const id of ['maul','ahsoka','dooku','sidious','inaam','stormknight','shadowduelist']){
       const f=makeFighter(id,150,false); f.y=GROUND; f.facing=(id==='maul')?1:-1;
       PREVIEWS.push(['prev'+id.charAt(0).toUpperCase()+id.slice(1),f]);
     }
@@ -17569,8 +17632,8 @@ three/build/three.module.js:
        showcase hides, and the shipped 2D preview panels carry the
        screen exactly as before. Reduced Motion stills the turntable;
        Effects ECO renders the showcase at half rate. */
-    const PED={ok:false,ready:{vader:false,obi:false,maul:false,ahsoka:true,dooku:true,sidious:true,inaam:false},code:{ahsoka:true,dooku:true,sidious:true},renderer:null,scene:null,cam:null,spin:{},yaw:{},lean:{},bones:{},hand:{},blade:{},cblade:{},anchor:{},anchor2:{},ring:{},mixer:null,acts:null,curAct:null,t:0,_w:0,_h:0,_skip:false,staffMaul:null};
-    const PED_CHARS=['maul','vader','obi','ahsoka','dooku','sidious','inaam'];
+    const PED={ok:false,ready:{vader:false,obi:false,maul:false,ahsoka:true,dooku:true,sidious:true,inaam:false,stormknight:true,shadowduelist:true},code:{ahsoka:true,dooku:true,sidious:true,stormknight:true,shadowduelist:true},renderer:null,scene:null,cam:null,spin:{},yaw:{},lean:{},bones:{},hand:{},blade:{},cblade:{},anchor:{},anchor2:{},ring:{},mixer:null,acts:null,curAct:null,t:0,_w:0,_h:0,_skip:false,staffMaul:null};
+    const PED_CHARS=['maul','vader','obi','ahsoka','dooku','sidious','inaam','stormknight','shadowduelist'];
     const PED_FAKES={};
     for(const _pch of CHAR_IDS){
       const _pf=makeFighter(_pch,0,_pch==='vader'||_pch==='maul');
@@ -17604,7 +17667,7 @@ three/build/three.module.js:
          tint its blade shells to the configured crystal colour */
       if(PED.staffMaul){ tintMaulSaber(PED.staffMaul,bladeColForChar('maul')); if(PED.ring.maul)PED.ring.maul.color.set(bladeColForChar('maul')); }
       /* ROSTER: code-built pedestal blades — Nyra a main blade + short shoto */
-      for(const ch of ['ahsoka','dooku','sidious']){
+      for(const ch of ['ahsoka','dooku','sidious','stormknight','shadowduelist']){
         if(PED.cblade[ch]){ for(const g0 of PED.cblade[ch])PED.scene.remove(g0); PED.cblade[ch]=null; }
         if(!PED.code[ch]||!PED.scene||(PED.fantasy&&PED.fantasy[ch]))continue;
         const cfg=SABER_CFG[ch], colInt=parseInt((BLADE_COLORS[cfg.color]||'#ffffff').slice(1),16);
@@ -17822,8 +17885,8 @@ three/build/three.module.js:
     else window.addEventListener('load',()=>setTimeout(startPed,60));
 
     /* ================= UI WIRING ================= */
-    const PICK_EL={vader:'pickVader',obi:'pickObi',maul:'pickMaul',ahsoka:'pickAhsoka',dooku:'pickDooku',sidious:'pickSidious',inaam:'pickInaam'};
-    const PICK_SEL={vader:' selV',obi:' selO',maul:' selM',ahsoka:' selA',dooku:' selD',sidious:' selS',inaam:' selI'};
+    const PICK_EL={vader:'pickVader',obi:'pickObi',maul:'pickMaul',ahsoka:'pickAhsoka',dooku:'pickDooku',sidious:'pickSidious',inaam:'pickInaam',stormknight:'pickStormknight',shadowduelist:'pickShadowduelist'};
+    const PICK_SEL={vader:' selV',obi:' selO',maul:' selM',ahsoka:' selA',dooku:' selD',sidious:' selS',inaam:' selI',stormknight:' selK',shadowduelist:' selU'};
     function rbChampionPanel33(ch){
       const el=$('rbHeroInfo'),cfg=CHARS[ch],p=PROFILES[ch];if(!el||!cfg||!p)return;
       const title=document.createElement('strong'),detail=document.createElement('span'),powers=document.createElement('span');title.textContent=cfg.name;detail.textContent=(p.maxHp||100)+' HP · '+(p.maxPosture||100)+' posture';powers.textContent=cfg.specName+' · '+cfg.specCost+' base Force  /  '+cfg.altName+' · '+cfg.altCost+' base Force';el.replaceChildren(title,detail,powers);
@@ -17880,14 +17943,14 @@ three/build/three.module.js:
           +'<div><span>HEAVY</span><b>'+M.heavy.startupFrames+'f startup · '+M.heavy.damage+' dmg · '+M.heavy.postureDamage+' posture · '+M.heavy.staminaCost+' stam · '+M.heavy.guardType+'</b></div>'
           +'<div><span>SPECIAL</span><b>'+ch.specName+' · '+ch.specCost+' Force</b></div>'
           +'<div><span>ALT</span><b>'+ch.altName+' · '+ch.altCost+' Force</b></div>'
-          +'<div><span>GUARD</span><b>'+({vader:'Committed — big posture payoff',obi:'Mobile — fast direction changes',maul:'Staff ward — both ends answer',ahsoka:'Twin-blade ward — shoto joins the guard',dooku:'Economical — strong posture pool (112)',sidious:'Frail — posture pool only 80',inaam:'Padded — jacket soaks posture damage (115 pool)'})[key]+'</b></div>'
+          +'<div><span>GUARD</span><b>'+({vader:'Committed — big posture payoff',obi:'Mobile — fast direction changes',maul:'Staff ward — both ends answer',ahsoka:'Twin-blade ward — shoto joins the guard',dooku:'Economical — strong posture pool (112)',sidious:'Frail — posture pool only 80',inaam:'Padded — jacket soaks posture damage (115 pool)',stormknight:'Plated — deep posture pool (110)',shadowduelist:'Evasive — light frame, quick guard changes'})[key]+'</b></div>'
           /* S2: the grid reads the CharacterData PROFILE — speed,
              reach, signature powers and form affinity */
           +'<div><span>PROFILE</span><b>Speed '+prof.moveSpeed+' · reach ×'+prof.reachMul+' · '+(prof.maxHp||100)+' HP · '+(prof.maxPosture||100)+' posture</b></div>'
           +'<div><span>SIGNATURE</span><b>'+prof.signaturePowers.map(s=>s.toUpperCase()).join(' · ')+'</b></div>'
           ;
       };
-      fmt('vader','statVader'); fmt('obi','statObi'); fmt('maul','statMaul'); fmt('ahsoka','statAhsoka'); fmt('dooku','statDooku'); fmt('sidious','statSidious'); fmt('inaam','statInaam');
+      fmt('vader','statVader'); fmt('obi','statObi'); fmt('maul','statMaul'); fmt('ahsoka','statAhsoka'); fmt('dooku','statDooku'); fmt('sidious','statSidious'); fmt('inaam','statInaam'); fmt('stormknight','statStormknight'); fmt('shadowduelist','statShadowduelist');
     }
     fillCharStats();
     function paintThumbs(){
@@ -19464,7 +19527,7 @@ three/build/three.module.js:
       ahsoka:['step','thunder','breaker','haste','curse','surge','dispel','wind'],
       dooku:['ice','shield','frost','iceward','focus','heal','glacier','renew'],
       sidious:['thunder','curse','breaker','surge','dispel','haste','step','wind'],
-      inaam:['flame','shield','cinder','focus','ember','heal','meteor','renew']};
+      inaam:['flame','shield','cinder','focus','ember','heal','meteor','renew'],stormknight:['thunder','shield','meteor','breaker','resolve','frost','iceward','renew'],shadowduelist:['step','thunder','curse','breaker','haste','dispel','wind','focus']};
     const RB45_TIERS=[{delay:20,cadence:1.15,error:.16,noise:2.2,reserve:0,combo:.5},{delay:13,cadence:.62,error:.09,noise:.8,reserve:9,combo:2.2},{delay:8,cadence:.32,error:.035,noise:.25,reserve:15,combo:3.4}];
     function rb45RivalDeck(ch,diff){const deck=RB45_DECKS[ch]||RB45_DECKS.inaam;return deck.slice(0,diff===0?6:8);}
     const rb45Kind=c=>c.kind||({flame:'flame',frost:'frostedge',bloodblade:'bloodblade',cinder:'bolt',ice:'slowbolt',thunder:'bolt',curse:'drain',meteor:'bolt',leech:'leechbolt',dispel:'dispel',pact:'pact',heal:'heal',renew:'heal',breaker:'counter',shield:'ward',focus:'posture',iceward:'posture',resolve:'posture',glacier:'posture',ember:'stamina',surge:'stamina',wind:'stamina',step:'step',haste:'haste'}[c.id]);
@@ -19841,7 +19904,7 @@ const RB40_TINT={original:0xffffff,obsidian:0x838b9c,royal:0xf3c58a,silver:0xc4e
 const RB40_AURA={original:null,ember:'#ff713e',ice:'#8ddcff',storm:'#ffe278',void:'#be82ff',divine:'#fff3bd',blood:'#ff537c',mastery:'#75f4dd'};
 /* RB48: local champion progression and presentation; excluded from sim hashes and ranked rewards. */
 const RB48_KEY='runeblade.champion.mastery.v1',RB48_LEVELS=[{xp:0,name:'Initiate',reward:'Original armoury'},{xp:100,name:'Adept',reward:'Moonsteel armour & cloth'},{xp:250,name:'Vanguard',reward:'Adept title'},{xp:500,name:'Master',reward:'Aether weapon aura'},{xp:900,name:'Exemplar',reward:'Sovereign armour & cloth'},{xp:1400,name:'Legend',reward:'Champion signature title & laurel crest'}];
-const RB48_TITLES={vader:'Ashen Warlord',obi:'Dawn Sentinel',maul:'Ember Ravager',ahsoka:'Veil Dancer',dooku:'Winter Duelist',sidious:'Storm Sovereign',inaam:'Rune Vanguard'};
+const RB48_TITLES={vader:'Ashen Warlord',obi:'Dawn Sentinel',maul:'Ember Ravager',ahsoka:'Veil Dancer',dooku:'Winter Duelist',sidious:'Storm Sovereign',inaam:'Rune Vanguard',stormknight:'Storm Warden',shadowduelist:'Silent Reaper'};
 const rb48Num=v=>Number.isFinite(v)?Math.max(0,Math.min(100000000,Math.floor(v))):0;
 function rb48Load(){let raw={};try{raw=JSON.parse(localStorage.getItem(RB48_KEY)||'{}')||{};}catch(e){}const out={};for(const ch of CHAR_IDS){const a=raw[ch]||{};out[ch]={xp:rb48Num(a.xp),wins:rb48Num(a.wins),losses:rb48Num(a.losses),hits:rb48Num(a.hits),parries:rb48Num(a.parries),title:a.title!==false};}return out;}
 const RB48=rb48Load();let rb48Selected=CHAR_IDS[0],rb48Awarded=false;
