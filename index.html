@@ -20904,6 +20904,46 @@ window.__rbBootReady=true;
 </script>
 <!-- /RB3D LAYER -->
 
+<!-- RBMUSIC LAYER (additive, Muse): menu music — "Staircases Move Remix", his own track.
+     Plays only while the main menu is on screen; pauses for fights. Follows the game's
+     own settings (runeblade-duelists.settings: muted + volume). Toggle lives in Settings
+     and is stored under its own key 'rb-menu-music' — no game save data is touched. -->
+<audio id="rbMenuMusic" src="audio/menu-music.mp3" loop preload="auto" style="display:none"></audio>
+<script>
+(function(){
+  var a=document.getElementById('rbMenuMusic'); if(!a) return;
+  var KEY='rb-menu-music';
+  function off(){ try{ return localStorage.getItem(KEY)==='off'; }catch(e){ return false; } }
+  function menuVisible(){ var m=document.getElementById('menu'); if(!m) return false;
+    var cs=getComputedStyle(m); return cs.display!=='none' && cs.visibility!=='hidden' && !m.classList.contains('hidden'); }
+  var gestured=false;
+  function tick(){
+    try{ var st=JSON.parse(localStorage.getItem('runeblade-duelists.settings')||'{}');
+      a.volume = st.muted ? 0 : 0.55*(typeof st.volume==='number' ? st.volume : 1); }catch(e){ a.volume=0.55; }
+    var show = gestured && !off() && menuVisible() && !document.hidden;
+    if(show){ if(a.paused){ var p=a.play(); if(p&&p.catch) p.catch(function(){}); } }
+    else if(!a.paused){ a.pause(); }
+  }
+  function onGesture(){ if(!gestured){ gestured=true;
+      if(!off() && a.paused){ var p=a.play(); if(p&&p.catch) p.catch(function(){}); } }
+    tick(); }
+  ['pointerdown','keydown','touchend'].forEach(function(ev){ window.addEventListener(ev, onGesture, {passive:true}); });
+  document.addEventListener('visibilitychange', tick);
+  setInterval(tick, 600);
+  function addToggle(){
+    var panel=document.getElementById('panelSettings');
+    if(!panel || document.getElementById('rbMenuMusicToggle')) return;
+    var label=document.createElement('label'); label.id='rbMenuMusicToggle';
+    label.style.cssText='display:flex;gap:8px;align-items:center;margin:10px 0;font-size:15px;cursor:pointer';
+    var i=document.createElement('input'); i.type='checkbox'; i.checked=!off();
+    i.onchange=function(){ try{ localStorage.setItem(KEY, i.checked?'on':'off'); }catch(e){} tick(); };
+    label.appendChild(i); label.appendChild(document.createTextNode('Menu music — “Staircases Move Remix”'));
+    panel.appendChild(label);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', addToggle); else addToggle();
+})();
+</script>
+
 </body>
 <style id="rb211Arcane">
 #fightStage #controls #rbDualStack #forceStrip .fslot[data-arcane]{border-color:#a5a8e1;background:radial-gradient(ellipse at 50% 25%,#394666,#111725 80%);color:#e5eaff;position:relative;}
