@@ -1211,7 +1211,8 @@ body #finxHud .finxTitle{top:8%;font:800 clamp(23px,5vw,42px)/1.1 Georgia;color:
 @media(prefers-reduced-motion:reduce){#mashPrompt .big{animation:none;}}
 </style><style>
 #menu #panelRB210{width:min(1020px,100%)}.rb212atelier{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0;padding:12px;background:linear-gradient(145deg,#171c26,#101219);border:1px solid #8d7148;border-radius:12px}.rb212preview{min-width:0}.rb212preview canvas[hidden],.rb212preview [hidden]{display:none!important}.rb212preview canvas{display:block;width:100%;max-width:520px;margin:auto;border:1px solid #635038;border-radius:8px;background:#11151d}.rb212atelier h3{font:700 13px system-ui;letter-spacing:.13em;color:#e3c590;margin:10px 0}.rb212atelier input[type=range]{width:100%;accent-color:#d0ac75;min-height:26px}.rb212atelier output{color:#edcd92;font-size:12px}.rb212atelier .rb200Cards label{min-width:0}.rb212atelier .rb200Cards{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:900px){.rb212atelier{grid-template-columns: minmax(240px,1fr) minmax(300px,1fr);align-items:start}.rb212preview{position:sticky;top:0}}
-</style></head>
+</style><meta name="runeblade-presentation" content="32.0 Cinematic Warfare">
+</head>
   <body>
 <div id="replayBar" hidden><span id="replayState"></span><button id="replayPause">PAUSE</button><button id="rb60Step" type="button">STEP</button><button id="rb60ReplayRestart" type="button">RESTART</button><button id="replayExit">EXIT</button></div>
     <div id="wrap">
@@ -13930,7 +13931,7 @@ three/build/three.module.js:
       // Material-only upgrade: reuse one texture set per surface type and all original rig anchors.
       const rb106Seen=new Set();root.traverse(n=>{if(!n.isMesh)return;for(const mat of Array.isArray(n.material)?n.material:[n.material]){if(!mat?.isMeshStandardMaterial||rb106Seen.has(mat))continue;rb106Seen.add(mat);if(mat.map===runeSurfaceCache.mail)rb106ForgeMaterial(mat,'mail');else if(mat.map===runeSurfaceCache.steel||mat.metalness>=.35)rb106ForgeMaterial(mat,'steel');else if(mat.map===runeSurfaceCache.cloth)rb106ForgeMaterial(mat,'cloth');else if(mat.map===runeSurfaceCache.leather)rb106ForgeMaterial(mat,'leather');else if(mat.map===runeSurfaceCache.mail)rb106ForgeMaterial(mat,'mail');}});
       for(const sw of swords){sw.m.material.roughness=.29;sw.m.material.metalness=.90;sw.m.material.envMapIntensity=1.55;sw.aura.material.toneMapped=false;}
-      root.userData.assetEdition='living-combat-v31.0';root.userData.champion=ch;root.userData.heraldry=rb82Champion(ch).title;
+      rb320Materials(skin,hair,metal,trim,cloth,dark);root.userData.assetEdition='cinematic-warfare-v32.0';root.userData.champion=ch;root.userData.heraldry=rb82Champion(ch).title;
       return {root,body,head,cape,capeBase,limbs,swords,p,rb92Metal:metal,rb210Skin:skin,rb210Hair:hair};
     }
     // 6.4 animation presentation only. No changes to simulated blade, input or frame data.
@@ -14901,7 +14902,7 @@ three/build/three.module.js:
           if(rb10Active())rb105DepthProjection(cam3); }
         if(WB){
           wbHideLegacy3D();wbSyncModels(t);
-          updateRuneLights14(t);rb61LightRig();rb127Rig(t);
+          updateRuneLights14(t);rb61LightRig();rb127Rig(t);rb320Lighting(t);
           if(!rb40Floor)rb40ShadowSetup();rb40RenderQuality();rb62Sync(t);
           renderer3.render(scene3,cam3);$('gl').style.visibility='';return;
         }
@@ -14949,7 +14950,7 @@ three/build/three.module.js:
            (invisible) so nothing else changes. */
         if(saberProp)saberProp.visible=false;
         syncFantasy(t);
-        updateRuneLights14(t);rb61LightRig();rb127Rig(t);
+        updateRuneLights14(t);rb61LightRig();rb127Rig(t);rb320Lighting(t);
         if(!rb40Floor)rb40ShadowSetup();rb40RenderQuality();rb62Sync(t);
         renderer3.render(scene3,cam3);
       }catch(e){ window.__rb40RenderError=String(e);rb49Fallback(e); maulSaber3DReady=false; if(vaderWrap)vaderWrap.visible=false; if(obiWrap)obiWrap.visible=false; if(vaderBlade)vaderBlade.visible=false; if(obiBlade)obiBlade.visible=false; if(vaderWrap2)vaderWrap2.visible=false; if(vaderBlade2)vaderBlade2.visible=false; if(obiWrap2)obiWrap2.visible=false; if(obiBlade2)obiBlade2.visible=false; if(maulWrap)maulWrap.visible=false; if(maulStaff)maulStaff.visible=false; if(maulWrap2)maulWrap2.visible=false; if(maulStaff2)maulStaff2.visible=false; if(inaamWrap)inaamWrap.visible=false; if(inaamBlade)inaamBlade.visible=false; if(inaamWrap2)inaamWrap2.visible=false; if(inaamBlade2)inaamBlade2.visible=false; for(const ent of maulStaffThrows)ent.grp.visible=false; }
@@ -14971,7 +14972,7 @@ three/build/three.module.js:
       if(!q||age<0||age>=25||dist>=240||Math.abs(q.x-mid)>=150)return {zoom:0,x:0,y:0};
       const clash=q.label==='BLADE CLASH',hit=q.label.endsWith(' HIT');if(!clash&&!hit)return {zoom:0,x:0,y:0};
       const u=age/25,env=Math.min(1,age/3)*(1-u)**2;
-      return {zoom:(clash?.085:.05)*env,x:clamp((q.x-mid)*.16,-14,14)*env,y:clamp((q.y-(Math.min(P.y,C.y)-100))*.12,-8,8)*env};
+      return {zoom:(clash?.105:.065)*env,x:clamp((q.x-mid)*.16,-14,14)*env,y:clamp((q.y-(Math.min(P.y,C.y)-100))*.12,-8,8)*env};
     }
     function rb119FrameShake(dt){
       RB119_VIEW.x=RB119_VIEW.y=0;
@@ -16032,16 +16033,16 @@ three/build/three.module.js:
         drawArena(t);
         ctx.save(); applyCam(1);
         arenaAtmosphere14(t);rb40Atmosphere(t);rb50ArenaLight(t);rb60Arena(t);rb61Arena(t);rb62Canvas(t);rb200DepthAtmosphere(ctx,t);rb210Weather(ctx,t);rb212Atmosphere(ctx);rb300Props(ctx);
-        drawAmbBack();rb83Draw();rb120GroundLight(ctx);
+        drawAmbBack();rb83Draw();rb120GroundLight(ctx);rb320Arena(ctx,t);
         if(P&&C){for(const f of (WB?WB.fighters:[P,C])){cinematicBladeLight(f,t);runeArcTrail(f,RB51FX.clock);rb40BladeFX(f,t);rb41SummonFX(f,t);}}
         rb81CastAura(t);rb82ChampionAura(t);
         drawGoreDecals(dt); /* GORE: pooled blood on the platform, under the fighters */
         if(WB){if(WB.siege){const x=(WALL_L+WALL_R)/2;ctx.save();ctx.strokeStyle='#e1bd78';ctx.fillStyle='#d5b46d28';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,GROUND,92,15,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x,GROUND);ctx.lineTo(x,GROUND-220);ctx.stroke();ctx.fillStyle='#b38c4b';ctx.fillRect(x,GROUND-220,32,40);ctx.restore();}wbDraw(t);}else if(P&&C){ P._choking=C.state==='choked'; C._choking=P.state==='choked'; const order=P.x<C.x?[P,C]:[C,P]; drawFighter(ctx,order[0],t); drawFighter(ctx,order[1],t); drawGuardMarks(t); }
         rb200Draw(ctx);rb210Draw(ctx);drawHitboxes();
         if(rb10Active()&&RB10.last&&G.tick-RB10.last.tick<45&&G.tick>=RB10.last.tick){const q=RB10.last;ctx.save();ctx.strokeStyle=q.label.includes('HIT')?'#ff967e':'#ffe6ae';ctx.lineWidth=1.5;ctx.globalAlpha=1-(G.tick-q.tick)/45;ctx.beginPath();ctx.arc(q.x,q.y,9+(G.tick-q.tick)*.27,0,Math.PI*2);ctx.stroke();ctx.restore();}
-        drawProjectiles(); rbBowDraw();rb250Effects(ctx,t);
+        drawProjectiles(); rbBowDraw();rb250Effects(ctx,t);rb320Magic(ctx,t);
         drawParticles(dt);rb117ClashGlow(ctx,t);rb126Draw(ctx);rb135Draw(ctx,rb49VisualDt);rbFinDraw();rb85CinematicFX(t);
-        runeImpactDraw13(dt);
+        runeImpactDraw13(dt);rb320Impact(ctx);
         drawGoreProps(dt); /* GORE: sever scorch + the fallen hand/saber (drawn layer) */
         drawSpill();
         drawRainFront();
@@ -20615,12 +20616,91 @@ rb60Init();
     document.head.insertAdjacentHTML('beforeend','<style>#fightStage.rb300Watching #controls,#fightStage.rb300Watching #grHud{display:none!important}#fightStage.rb300Watching #wbTarget{opacity:1;pointer-events:none}#rb300AllowWatch{accent-color:#c8a76c}#fightStage.rb211TeamArcane #controls #rbDualStack #forceStrip .fslot[data-arcane]{visibility:visible;pointer-events:auto}</style>');
 
 
+
+    /* v32 Cinematic Warfare: all new state is render-only; no RNG, input,
+       simulation, replay, server or hitbox changes. Shared texture budget. */
+    const RB320_MAPS={};
+    function rb320Micro(kind){
+      if(RB320_MAPS[kind])return RB320_MAPS[kind];
+      const c=document.createElement('canvas');c.width=c.height=256;
+      const g=c.getContext('2d'),im=g.createImageData(256,256);let seed=kind==='skin'?92017:41103;
+      for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;const n=seed/4294967296-.5;
+        const v=kind==='skin'?128+n*22+5*Math.sin(x*.19)*Math.sin(y*.23):128+n*14+24*Math.sin(x*.82+Math.sin(y*.05)*.75)+8*Math.sin(x*.27+y*.09);
+        const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;
+      }g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=2;return RB320_MAPS[kind]=t;
+    }
+    function rb320Materials(skin,hair,metal,trim,cloth,dark){
+      skin.bumpMap=rb320Micro('skin');skin.bumpScale=.003;skin.roughness=.79;
+      hair.bumpMap=rb320Micro('hair');hair.bumpScale=.006;hair.roughness=.74;
+      metal.roughness=.48;metal.envMapIntensity=1.18;metal.bumpScale=.009;
+      trim.roughness=.32;trim.envMapIntensity=1.1;cloth.bumpScale=.012;dark.roughness=.86;
+    }
+    function rb320Sources(){
+      if(G.mode!=='fight'||!P||!C)return [];
+      const a=[];for(const f of rb214Fighters()){
+        if(!f||isOut(f))continue;
+        if(f.state==='cast')a.push({x:f.x+f.facing*27,y:f.y-112,c:rb40Color(f),power:.72,kind:'cast'});
+        const o=RB250_FX.get(f),age=o?G.tick-o.tick:99;
+        if(o&&age>=0&&age<22&&o.target){const p=(1-age/22);a.push({x:lerp(f.x,o.target.x,.48),y:lerp(f.y,o.target.y,.48)-104,c:'#b9aaff',power:p,kind:'storm'});}
+      }
+      const q=RB10.last,age=q?G.tick-q.tick:99;
+      if(q&&age>=0&&age<15&&q.label==='BLADE CLASH')a.push({x:q.x,y:q.y,c:'#ffdcab',power:(1-age/15)*.86,kind:'clash'});
+      return a.sort((a,b)=>b.power-a.power).slice(0,2);
+    }
+    function rb320Lighting(t){
+      if(!lights3||!runeLights14||G.mode!=='fight'||!P||!C)return;
+      const lite=RB40.quality==='lite'||qScale()<.5;if(lite)return;
+      // Reuse the two existing point lights, rather than increasing the shader's light count.
+      const sources=rb320Sources();for(let i=0;i<sources.length;i++){
+        const o=sources[i],l=runeLights14[i];l.position.set(g2wX(o.x),g2wY(o.y),.45);l.color.set(o.c);
+        l.intensity=(2.6+o.power*4.2)*qScale();
+      }
+      lights3.rim.intensity*=1.09;lights3.fill.intensity*=.91;
+    }
+    function rb320Glow(g,x,y,r,col,alpha,flat=1){
+      g.save();g.translate(x,y);g.scale(1,flat);g.globalCompositeOperation='screen';
+      const grad=g.createRadialGradient(0,0,0,0,0,r);grad.addColorStop(0,hexA(col,alpha));grad.addColorStop(.32,hexA(col,alpha*.48));grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(-r,-r,r*2,r*2);g.restore();
+    }
+    function rb320Arena(g,t){
+      if(G.mode!=='fight'||!P||!C||RB40.quality==='lite'||qScale()<.5)return;
+      const plan=rb62Plan(G.arena),col=rb62Hex(plan.p.glow),v=viewRect(),time=G.reducedMotion||G.paused?0:t;
+      // Light spills from the same architecture used by the 3D layer.
+      for(const a of plan.lights.slice(0,4)){
+        const p=rb170DepthPoint(a.x,GROUND-a.y,-1.98),floor=rb170DepthPoint(a.x,GROUND,-1.98);
+        if(p.x<v.x0-160||p.x>v.x1+160)continue;
+        rb320Glow(g,p.x,p.y,88*p.scale,col,.13);
+        rb320Glow(g,floor.x,floor.y,104*floor.scale,col,.09,.22);
+      }
+      // Very soft shafts in brighter arenas, never opaque foreground geometry.
+      if(qScale()>.65&&['duel','verdant','frozen','twinsuns'].includes(G.arena)){
+        g.save();g.globalCompositeOperation='screen';g.beginPath();g.rect(v.x0,v.y0,v.x1-v.x0,Math.max(0,GROUND-v.y0));g.clip();
+        for(let i=0;i<2;i++){
+          const x=CAM.x+(i?155:-180),top=v.y0-35,w=70+i*22;
+          const a=g.createLinearGradient(x,top,x+90,GROUND);a.addColorStop(0,hexA(col,.075));a.addColorStop(1,'transparent');g.fillStyle=a;g.beginPath();g.moveTo(x-w*.16,top);g.lineTo(x+w*.16,top);g.lineTo(x+160+w,GROUND);g.lineTo(x+160-w,GROUND);g.closePath();g.fill();
+        }g.restore();
+      }
+    }
+    function rb320Magic(g,t){
+      if(RB40.quality==='lite'||qScale()<.5)return;
+      for(const o of rb320Sources()){
+        rb320Glow(g,o.x,o.y,74,o.c,.22*o.power);
+        rb320Glow(g,o.x,GROUND+9,94,o.c,.16*o.power,.22);
+      }
+    }
+    function rb320Impact(g){
+      if(G.mode!=='fight'||G.reducedMotion||RB40.quality==='lite'||qScale()<.5)return;
+      const q=RB10.last,age=q?G.tick-q.tick:99;if(!q||age<0||age>18||q.label!=='BLADE CLASH')return;
+      const u=age/18,r=18+u*38;g.save();g.globalAlpha=.42*(1-u);g.strokeStyle='#ffe3b1';g.lineWidth=1.3;
+      g.beginPath();g.ellipse(q.x,q.y,r,r*.62,-.32,0,TAU);g.stroke();g.restore();
+    }
+
 window.rb301NativeChampion=function(ch){
   if(!FANTASY[ch]||typeof THREE==='undefined')return null;
   const r=fantasyModel(ch),f=makeFighter(ch,480,true); f.facing=1;
   fantasyPose(r,f,0,true); r.root.updateMatrixWorld(true); return r.root;
 };
-window.RuneBladePresentationVersion="31.0";
+window.RuneBladePresentationVersion="32.0";
 window.__rbBootReady=true;
     if(window.__rbGateQueued&&typeof window.__gateTap==='function')window.__gateTap();
 </script>
