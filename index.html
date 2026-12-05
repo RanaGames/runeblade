@@ -21495,7 +21495,7 @@ window.SigilwroughtPresentationVersion="40.0";
  drawFighter=function(g,f,t,preview){const im=preview&&f&&!(sg41Active&&f.char==='obi')&&cards[f.char];if(im&&im.complete&&im.naturalWidth&&g?.canvas?.width===300&&g.canvas.height===380){g.save();try{g.setTransform(1,0,0,1,0,0);if(f.facing<0){g.translate(300,0);g.scale(-1,1);}g.drawImage(im,0,0,300,380);return;}finally{g.restore();}}return original.apply(this,arguments);};
  const urn=new Image();urn.src=art.urn;
  function titleMode(mode){if(mode==='classic')document.documentElement.style.removeProperty('--menuart');else document.documentElement.style.setProperty('--menuart','url("'+art.title+'")');try{localStorage.setItem('swart-keyart',mode);}catch(e){}return mode;}
- let mode='new';try{mode=localStorage.getItem('swart-keyart')||'new';}catch(e){}titleMode(mode);
+ let mode='classic';try{mode=localStorage.getItem('swart-classic-v1')||'classic';}catch(e){}titleMode(mode);
  window.SG522_ART={cards,titleMode,arenaCount:8,urn};
 })();
 
