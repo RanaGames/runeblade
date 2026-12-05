@@ -22936,17 +22936,28 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 </script>
 
 
+
+
 <script>
-/* SWARM BREAK — Muse layer (on v35.7, carried into v38.0): a random Crypt of the Oath event.
-   In a solo CLASSIC-route dungeon run, rooms 1-2 can break into a swarm: the room's enemies
-   shrink to mini warriors (0.62 scale, 30% HP, half posture) and two more
-   waves pile in behind them. Heroes keep the usual between-room recovery
-   between waves. Solo only — online dungeons untouched. No save keys. */
+/* SWARM BREAK — Muse layer (v1 on v35.7, carried through v38.0/v49/v52/v60 combines; v2 in the
+   improvement stack). A random Crypt of the Oath event, solo runs only — online untouched.
+   CLASSIC route: in rooms 1-2 the room can break into a 3-wave swarm of mini warriors
+   (0.62 scale, 30% HP, half posture). Two flavours, rolled when it triggers:
+   THE HOBBIT HORDE (the room's pair shrunk, then ahsoka+obi, then shadowduelist+stormknight)
+   and THE BONE LEGION (sidious+dooku, then vader+sidious, then maul+dooku).
+   EXTENDED / ABYSS routes: GPT's round wrapper force-assigns the enemy pair per step, so
+   pick-swaps cannot work there — instead a single-wave AMBUSH: the step's own pair is shrunk
+   in place after creation, and clearing it clears the step as normal.
+   Heroes keep the usual between-room recovery between waves. No new save keys. */
 (function(){
   if (typeof wbEnd !== 'function' || typeof wbStartRound !== 'function') return;
   var SW_CHANCE = (window.__SWARM_TEST === 'on') ? 1 : (window.__SWARM_TEST === 'off') ? 0 : 0.30;
-  var SW_WAVES = [['ahsoka','obi'], ['shadowduelist','stormknight']];
-  function swDungeon(){ var d = (typeof WB !== 'undefined' && WB && WB.dungeon && !WB.coop) ? WB.dungeon : null; return (d && (!d.route || d.route === 'classic')) ? d : null; }
+  var SW_EVENTS = [
+    { name: 'THE HOBBIT HORDE', waves: [['ahsoka','obi'], ['shadowduelist','stormknight']] },
+    { name: 'THE BONE LEGION',  waves: [['vader','sidious'], ['maul','dooku']] }
+  ];
+  function swDungeon(){ return (typeof WB !== 'undefined' && WB && WB.dungeon && !WB.coop) ? WB.dungeon : null; }
+  function swRoute(d){ return d.route || 'classic'; }
   function swMinis(){
     for (var i = 2; i < 4; i++){
       var f = WB.fighters[i]; if (!f) continue;
@@ -22956,25 +22967,40 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
     }
   }
   function swAnnounce(d){
-    announce('SWARM BREAK<small>WAVE ' + d.swarm.wave + ' / ' + d.swarm.waves + ' · THE HOBBIT HORDE</small>', 1600);
+    if (d.ambush){ announce('AMBUSH<small>THE CRYPT SENDS ITS SMALLEST</small>', 1600); return; }
+    announce('SWARM BREAK<small>WAVE ' + d.swarm.wave + ' / ' + d.swarm.waves + ' · ' + d.swarm.name + '</small>', 1600);
   }
   var swRoundBase = wbStartRound;
   wbStartRound = function(){
     swRoundBase();
     var d = swDungeon(); if (!d || WB.finished) return;
     if (d.swarm){ swMinis(); swAnnounce(d); return; }
-    if (!d.swarmDone && d.room < 2 && Math.random() < SW_CHANCE){
-      d.swarm = { wave: 1, waves: 3 };
-      swMinis(); swAnnounce(d);
+    if (d.ambush){ return; }
+    if (d.swarmDone) return;
+    var route = swRoute(d);
+    if (route === 'classic'){
+      if (d.room < 2 && Math.random() < SW_CHANCE){
+        var ev = SW_EVENTS[Math.floor(Math.random() * SW_EVENTS.length)];
+        d.swarm = { wave: 1, waves: 3, name: ev.name, list: ev.waves };
+        swMinis(); swAnnounce(d);
+      }
+    } else {
+      /* extended / abyss: never in the final step (boss), never once cleared */
+      var lastStep = (route === 'abyss') ? 6 : 4;
+      if (typeof d.step === 'number' && d.step < lastStep && Math.random() < SW_CHANCE){
+        d.ambush = true; d.swarmDone = true;
+        swMinis(); swAnnounce(d);
+      }
     }
   };
   var swEndBase = wbEnd;
   wbEnd = function(team){
     var d = swDungeon();
+    if (d && d.ambush && !WB.finished){ d.ambush = false; swEndBase(team); return; }
     if (d && d.swarm && !WB.finished){
       if (team === 0 && d.swarm.wave < d.swarm.waves){
         d.carry = WB.fighters.slice(0, 2).map(function(f){ return { hp: Math.max(0, f.hp), force: f.force, mana: f.gr ? f.gr.mana : 0 }; });
-        var w = SW_WAVES[d.swarm.wave - 1];
+        var w = d.swarm.list[d.swarm.wave - 1];
         if (w){ WB.picks[2] = w[0]; WB.picks[3] = w[1]; }
         d.swarm.wave++;
         wbStartRound();
@@ -22989,15 +23015,16 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   wbHud = function(){
     swHudBase();
     var d = swDungeon();
-    if (d && d.swarm){
-      var e = document.getElementById('sg356Hud');
-      if (e) rb49Text(e, 'CRYPT · ROOM ' + (d.room + 1) + '/3 · SWARM BREAK · WAVE ' + d.swarm.wave + '/' + d.swarm.waves);
-    }
+    if (!d) return;
+    var e = document.getElementById('sg356Hud');
+    if (!e) return;
+    if (d.swarm){ rb49Text(e, 'CRYPT · ROOM ' + (d.room + 1) + '/3 · SWARM BREAK · WAVE ' + d.swarm.wave + '/' + d.swarm.waves); }
+    else if (d.ambush){ var cur = e.textContent || ''; if (cur.indexOf('AMBUSH') < 0) rb49Text(e, cur + ' · AMBUSH'); }
   };
   var swMatchBase = startMatch;
   startMatch = function(){
     var d = swDungeon();
-    if (d && WB.finished){ d.swarm = null; d.swarmDone = false; }
+    if (d && WB.finished){ d.swarm = null; d.ambush = false; d.swarmDone = false; }
     return swMatchBase();
   };
   if (typeof fantasyPose === 'function'){
@@ -23008,6 +23035,184 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
       return out;
     };
   }
+})();
+</script>
+
+<script>
+/* OATH SEAL — Muse layer (improvement stack, on v60.0): save transfer codes.
+   Progress in Sigilwrought lives in this browser's localStorage, tied to this
+   site address. This layer packs every game key into one copyable code and can
+   restore it on another phone/browser/address. Adds two buttons to the Settings
+   panel (SAVE CODE / CODEX come as a pair with the Codex layer). No new save
+   keys of its own; importing only writes keys the game itself uses. */
+(function(){
+  var KEYS = ['runeblade-duelists.settings','rb-local-history-v3','rb-mastery-v3','rb-path-clears-v3',
+    'rb-presets-v3','rb200-v1','rb210-design-v1','rb250-journal','rb340-music-volume','rb40-visual',
+    'rb60-options','runeblade-grimoire-v1','sg356-dungeon-record','sg380-relics-v1','sg390-presets-v1',
+    'sg41-warrior-v1','swart-classic-v1','swart-keyart'];
+  var PREFIX = ['rb217-loadout-','sg360-record-'];
+  function gameKeys(){
+    var out = [];
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k) continue;
+      if (KEYS.indexOf(k) >= 0 || PREFIX.some(function(p){ return k.indexOf(p) === 0; })) out.push(k);
+    }
+    return out.sort();
+  }
+  function makeCode(){
+    var data = {};
+    gameKeys().forEach(function(k){ data[k] = localStorage.getItem(k); });
+    var payload = { game: 'sigilwrought', v: 1, keys: data };
+    return 'SW-SEAL-1.' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  }
+  function readCode(txt){
+    txt = (txt || '').trim();
+    if (txt.indexOf('SW-SEAL-1.') !== 0) return null;
+    try {
+      var payload = JSON.parse(decodeURIComponent(escape(atob(txt.slice(10)))));
+      if (!payload || payload.game !== 'sigilwrought' || !payload.keys) return null;
+      return payload.keys;
+    } catch (e) { return null; }
+  }
+  function css(){
+    if (document.getElementById('oathSealCss')) return;
+    var st = document.createElement('style'); st.id = 'oathSealCss';
+    st.textContent =
+      '.oathRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}' +
+      '.oathBtn{background:#171310;color:#e8c97a;border:1px solid #8a6d2f;border-radius:8px;padding:10px 14px;font:inherit;letter-spacing:.08em;cursor:pointer}' +
+      '.oathBtn:active{transform:scale(.97)}' +
+      '#oathSealModal{position:fixed;inset:0;background:rgba(5,4,2,.82);z-index:99990;display:none;align-items:center;justify-content:center;padding:14px}' +
+      '#oathSealModal.open{display:flex}' +
+      '#oathSealBox{background:#14100b;border:1px solid #8a6d2f;border-radius:12px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px;color:#e9e2d0}' +
+      '#oathSealBox h3{margin:0 0 6px;color:#e8c97a;letter-spacing:.12em}' +
+      '#oathSealBox p{margin:6px 0;font-size:14px;line-height:1.45}' +
+      '#oathSealTxt{width:100%;min-height:110px;background:#0b0906;color:#cfc4a4;border:1px solid #55451f;border-radius:8px;padding:8px;font-size:11px;box-sizing:border-box}' +
+      '#oathSealMsg{min-height:18px;color:#9fd48a;font-size:13px}';
+    document.head.appendChild(st);
+  }
+  function modal(){
+    css();
+    var m = document.getElementById('oathSealModal');
+    if (m) return m;
+    m = document.createElement('div'); m.id = 'oathSealModal';
+    m.innerHTML = '<div id="oathSealBox"><h3>OATH SEAL · SAVE TRANSFER</h3>' +
+      '<p>Your progress lives in this browser, on this site address. Make a seal code to carry it to another phone, browser or address — or to keep a backup.</p>' +
+      '<textarea id="oathSealTxt" placeholder="Your seal code appears here. To restore, paste a code in and press IMPORT."></textarea>' +
+      '<div class="oathRow"><button class="oathBtn" id="oathMake" type="button">MAKE MY CODE</button>' +
+      '<button class="oathBtn" id="oathCopy" type="button">COPY</button>' +
+      '<button class="oathBtn" id="oathImport" type="button">IMPORT CODE</button>' +
+      '<button class="oathBtn" id="oathClose" type="button">CLOSE</button></div>' +
+      '<p id="oathSealMsg"></p>' +
+      '<p>Importing replaces the matching progress on this device, then reloads the game. Online Bazaar accounts live on their server and are not in the code.</p></div>';
+    document.body.appendChild(m);
+    function msg(t){ document.getElementById('oathSealMsg').textContent = t; }
+    m.querySelector('#oathClose').onclick = function(){ m.classList.remove('open'); };
+    m.addEventListener('click', function(e){ if (e.target === m) m.classList.remove('open'); });
+    m.querySelector('#oathMake').onclick = function(){
+      var n = gameKeys().length;
+      document.getElementById('oathSealTxt').value = makeCode();
+      msg('Seal made — ' + n + ' pieces of progress inside. Copy it and keep it somewhere safe.');
+    };
+    m.querySelector('#oathCopy').onclick = function(){
+      var t = document.getElementById('oathSealTxt');
+      t.focus(); t.select();
+      var done = function(){ msg('Copied. Paste it wherever you keep your backups.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, function(){ document.execCommand('copy'); done(); });
+      else { document.execCommand('copy'); done(); }
+    };
+    m.querySelector('#oathImport').onclick = function(){
+      var keys = readCode(document.getElementById('oathSealTxt').value);
+      if (!keys){ msg('That is not a Sigilwrought seal code — nothing was changed.'); return; }
+      var n = 0;
+      Object.keys(keys).forEach(function(k){
+        if (KEYS.indexOf(k) >= 0 || PREFIX.some(function(p){ return k.indexOf(p) === 0; })){
+          try { localStorage.setItem(k, keys[k]); n++; } catch (e) {}
+        }
+      });
+      msg('Seal restored — ' + n + ' pieces of progress written. Reloading…');
+      setTimeout(function(){ location.reload(); }, 900);
+    };
+    return m;
+  }
+  function install(){
+    var panel = document.getElementById('panelSettings');
+    if (!panel || document.getElementById('oathSealBtn')) return;
+    var row = document.createElement('div'); row.className = 'oathRow';
+    var b = document.createElement('button'); b.className = 'oathBtn'; b.id = 'oathSealBtn'; b.type = 'button';
+    b.textContent = 'SAVE CODE · OATH SEAL';
+    b.onclick = function(){ modal().classList.add('open'); };
+    row.appendChild(b);
+    var head = panel.querySelector('.phead');
+    if (head && head.nextSibling) panel.insertBefore(row, head.nextSibling); else panel.appendChild(row);
+    css();
+  }
+  var tries = 0;
+  var iv = setInterval(function(){ install(); if (document.getElementById('oathSealBtn') || ++tries > 40) clearInterval(iv); }, 500);
+  window.OATHSEAL = { makeCode: makeCode, readCode: readCode, gameKeys: gameKeys };
+})();
+</script>
+
+<script>
+/* CODEX — Muse layer (improvement stack, on v60.0): one plain-language page that
+   explains every system in the game, reachable from the Settings panel next to the
+   Oath Seal button. Static text only — touches no game state, no save keys. */
+(function(){
+  function css(){
+    if (document.getElementById('codexCss')) return;
+    var st = document.createElement('style'); st.id = 'codexCss';
+    st.textContent =
+      '#codexModal{position:fixed;inset:0;background:rgba(5,4,2,.85);z-index:99991;display:none;align-items:center;justify-content:center;padding:14px}' +
+      '#codexModal.open{display:flex}' +
+      '#codexBox{background:#14100b;border:1px solid #8a6d2f;border-radius:12px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px;color:#e9e2d0}' +
+      '#codexBox h3{margin:0 0 8px;color:#e8c97a;letter-spacing:.12em}' +
+      '#codexBox h4{margin:16px 0 4px;color:#e8c97a;font-size:14px;letter-spacing:.08em}' +
+      '#codexBox p{margin:4px 0;font-size:14px;line-height:1.5}' +
+      '.codexBtn{background:#171310;color:#e8c97a;border:1px solid #8a6d2f;border-radius:8px;padding:10px 14px;font:inherit;letter-spacing:.08em;cursor:pointer}';
+    document.head.appendChild(st);
+  }
+  var SECTIONS = [
+    ['THE DUEL', 'Two fighters, one arena. Move, jump, swing and rotate your blade — blade angle decides whether a hit lands clean, glances, or locks steel with theirs. Blocking and parrying protect your posture; when posture breaks, you are open. First to empty the other health bar takes the round.'],
+    ['THE GRIMOIRE', 'Before a Grimoire duel you Ready Up: pick 2 rune cards and 3 spells. Runes charge as you fight — fight well and your hand fills faster. Spells are your champion\u2019s magic: throws, binds, storms and worse. Every champion\u2019s pair of signature spells is theirs alone.'],
+    ['THE CHAMPIONS', 'Nine fighters take the field, from Eldryn the blade-saint to the two newest oaths — the Storm Knight, slow and armoured with a storm at his call, and the Shadow Duelist, fast and fragile, who vanishes behind a thrown blade. Stats, reach and spell kits all differ; the Chronicle and Gallery hold their stories and true forms.'],
+    ['THE CRYPT OF THE OATH', 'A dungeon crawl for your champion and an ally. Three routes: the Classic three rooms, the Extended five, and the Abyss — seven encounters deep. Three difficulties. Your health carries between rooms with a partial heal, and bosses grow new phases and tempers the deeper you go. Watch for Swarm Breaks — sometimes the Crypt sends its smallest warriors, in waves.'],
+    ['RELICS & THE LEGENDARY FORGE', 'Bosses of the Crypt drop relics, shards and — rarest of all — legendary materials: Wraith Essence, a Warden Core, the Oathkeeper\u2019s Sigil. The Relic Forge turns shards into relics that strengthen your dungeon runs; the Legendary Forge turns boss materials into the Wraithbound Sabre, Wardenforged Plate and the Oathbound Greatsword.'],
+    ['YOUR WARRIOR', 'Build a warrior of your own — body, colours, gear. The Armoury holds 220+ pieces of equipment across swords, sabres, greatswords and armour, each changing damage, protection and how fast you move. Skill passives sharpen your sword, armour, movement and mana. Presets save whole loadouts.'],
+    ['RISK & RUIN', 'For the brave: arm a Risk Duel and stake the gear you carry. Win and you keep everything plus a prize matched to your tier. Lose, quit or reload mid-duel and the staked gear is gone. Your bank, gold and stored items are always safe.'],
+    ['ONLINE & THE BAZAAR', 'Online duels, co-op Crypt runs with a friend by room code, guilds and the Oathbound Bazaar marketplace are built — they wake when the game\u2019s relay server is switched on. Until then, everything offline is fully yours.'],
+    ['YOUR PROGRESS', 'The game saves itself in this browser as you play — settings, mastery, relics, records, your warrior. It lives on this site address: clear your browser data and it goes with it. Make an Oath Seal code (Settings · SAVE CODE) to back it up or carry it to another phone or address.']
+  ];
+  function modal(){
+    css();
+    var m = document.getElementById('codexModal');
+    if (m) return m;
+    m = document.createElement('div'); m.id = 'codexModal';
+    var html = '<div id="codexBox"><h3>THE CODEX · HOW IT ALL WORKS</h3>';
+    SECTIONS.forEach(function(s){ html += '<h4>' + s[0] + '</h4><p>' + s[1] + '</p>'; });
+    html += '<div style="margin-top:14px"><button class="codexBtn" id="codexClose" type="button">CLOSE</button></div></div>';
+    m.innerHTML = html;
+    document.body.appendChild(m);
+    m.querySelector('#codexClose').onclick = function(){ m.classList.remove('open'); };
+    m.addEventListener('click', function(e){ if (e.target === m) m.classList.remove('open'); });
+    return m;
+  }
+  function install(){
+    var panel = document.getElementById('panelSettings');
+    if (!panel || document.getElementById('codexBtn')) return;
+    var anchor = document.getElementById('oathSealBtn');
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'codexBtn';
+    b.className = anchor ? anchor.className : 'codexBtn';
+    b.textContent = 'CODEX · HOW IT WORKS';
+    b.onclick = function(){ modal().classList.add('open'); };
+    if (anchor && anchor.parentNode) anchor.parentNode.appendChild(b);
+    else {
+      var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin:10px 0';
+      row.appendChild(b); panel.appendChild(row);
+    }
+    css();
+  }
+  var tries = 0;
+  var iv = setInterval(function(){ install(); if (document.getElementById('codexBtn') || ++tries > 40) clearInterval(iv); }, 600);
 })();
 </script>
 
