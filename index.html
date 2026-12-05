@@ -21449,6 +21449,80 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 </script>
 
 
+<script>
+/* SWARM BREAK — Muse layer on v35.7: a random Crypt of the Oath event.
+   In a solo dungeon run, rooms 1-2 can break into a swarm: the room's enemies
+   shrink to mini warriors (0.62 scale, 30% HP, half posture) and two more
+   waves pile in behind them. Heroes keep the usual between-room recovery
+   between waves. Solo only — online dungeons untouched. No save keys. */
+(function(){
+  if (typeof wbEnd !== 'function' || typeof wbStartRound !== 'function') return;
+  var SW_CHANCE = (window.__SWARM_TEST === 'on') ? 1 : (window.__SWARM_TEST === 'off') ? 0 : 0.30;
+  var SW_WAVES = [['ahsoka','obi'], ['shadowduelist','stormknight']];
+  function swDungeon(){ return (typeof WB !== 'undefined' && WB && WB.dungeon && !WB.coop) ? WB.dungeon : null; }
+  function swMinis(){
+    for (var i = 2; i < 4; i++){
+      var f = WB.fighters[i]; if (!f) continue;
+      f._mini = true;
+      f.maxHp = Math.max(18, Math.round(f.maxHp * 0.30)); f.hp = f.dispHp = f.maxHp;
+      f.maxPosture = Math.max(20, Math.round(f.maxPosture * 0.5)); f.posture = f.maxPosture;
+    }
+  }
+  function swAnnounce(d){
+    announce('SWARM BREAK<small>WAVE ' + d.swarm.wave + ' / ' + d.swarm.waves + ' · THE HOBBIT HORDE</small>', 1600);
+  }
+  var swRoundBase = wbStartRound;
+  wbStartRound = function(){
+    swRoundBase();
+    var d = swDungeon(); if (!d || WB.finished) return;
+    if (d.swarm){ swMinis(); swAnnounce(d); return; }
+    if (!d.swarmDone && d.room < 2 && Math.random() < SW_CHANCE){
+      d.swarm = { wave: 1, waves: 3 };
+      swMinis(); swAnnounce(d);
+    }
+  };
+  var swEndBase = wbEnd;
+  wbEnd = function(team){
+    var d = swDungeon();
+    if (d && d.swarm && !WB.finished){
+      if (team === 0 && d.swarm.wave < d.swarm.waves){
+        d.carry = WB.fighters.slice(0, 2).map(function(f){ return { hp: Math.max(0, f.hp), force: f.force, mana: f.gr ? f.gr.mana : 0 }; });
+        var w = SW_WAVES[d.swarm.wave - 1];
+        if (w){ WB.picks[2] = w[0]; WB.picks[3] = w[1]; }
+        d.swarm.wave++;
+        wbStartRound();
+        return;
+      }
+      if (team === 0){ d.swarmDone = true; WB.picks[2] = 'maul'; WB.picks[3] = 'vader'; }
+      d.swarm = null;
+    }
+    swEndBase(team);
+  };
+  var swHudBase = wbHud;
+  wbHud = function(){
+    swHudBase();
+    var d = swDungeon();
+    if (d && d.swarm){
+      var e = document.getElementById('sg356Hud');
+      if (e) rb49Text(e, 'CRYPT · ROOM ' + (d.room + 1) + '/3 · SWARM BREAK · WAVE ' + d.swarm.wave + '/' + d.swarm.waves);
+    }
+  };
+  var swMatchBase = startMatch;
+  startMatch = function(){
+    var d = swDungeon();
+    if (d && WB.finished){ d.swarm = null; d.swarmDone = false; }
+    return swMatchBase();
+  };
+  if (typeof fantasyPose === 'function'){
+    var swPoseBase = fantasyPose;
+    fantasyPose = function(r, f, t, imm){
+      var out = swPoseBase(r, f, t, imm);
+      if (f && f._mini && r && r.root){ r.root.scale.x *= 0.62; r.root.scale.y = 0.62; r.root.scale.z = 0.62; }
+      return out;
+    };
+  }
+})();
+</script>
 </body>
 <style id="rb211Arcane">
 #fightStage #controls #rbDualStack #forceStrip .fslot[data-arcane]{border-color:#a5a8e1;background:radial-gradient(ellipse at 50% 25%,#394666,#111725 80%);color:#e5eaff;position:relative;}
