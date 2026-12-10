@@ -7037,7 +7037,8 @@ three/build/three.module.js:
 })();
 
 </script>
-    <script>
+    <script>window.__RUNEBLADE_RELAY='wss://kings-and-dice-server.onrender.com/sigil';</script>
+<script>
     'use strict';
     /* ================= UTIL ================= */
     const $=id=>document.getElementById(id);
@@ -23291,7 +23292,8 @@ function setBars(v){ try{ localStorage.setItem(KEY, String(v)); }catch(e){} }
 
 /* --- 1) stacked health bars --- */
 function wrap(){
-  if (typeof window.makeFighter !== 'function' || window.makeFighter.__sgEndurance) return;
+  if (typeof window.makeFighter !== 'function' || window.makeFighter.__sgEndurance || window.__sgEnduranceWrapped) return;
+  window.__sgEnduranceWrapped = true;
   var orig = window.makeFighter;
   var wrapped = function(charKey, x, isPlayer){
     var f = orig.apply(this, arguments);
@@ -23338,7 +23340,9 @@ function hideByText(rootSel, prefixes){
 function hideDoors(){
   var ids=['sg49Open','sg60Hub','sg356Host','sg356Join','sg356Cancel','sg356Code'];
   for (var i=0;i<ids.length;i++) hideEl(document.getElementById(ids[i]));
-  hideByText('#panelRB41Play', ['GUILD HALL','ONLINE ARENA']);
+  /* ONLINE ARENA no longer hidden: online Phase 1 (online-layer.html
+     hides the account wing inside the panel). Ship together. */
+  hideByText('#panelRB41Play', ['GUILD HALL']);
   var gate=document.getElementById('gate');
   if (gate){
     var all=gate.querySelectorAll('*');
@@ -23353,12 +23357,12 @@ function fixCredits(){
   for (var i=0;i<bs.length;i++){ if (bs[i].textContent.indexOf('Final Reckoning')>=0) bs[i].textContent='Sigilwrought 60.0 — Oathbound Legacy'; }
 }
 
-var tries=0;
-var iv=setInterval(function(){
-  tries++;
-  wrap(); installBtn(); hideDoors(); fixCredits();
-  if (tries>240) clearInterval(iv);
-}, 500);
+/* Perf fix 2026-12-10 (same bug class as simplify layer): was
+   500ms x 240 DOM scans. A few early passes cover static +
+   script-injected DOM; wrap() lands on the first pass. */
+[0,400,1200,3000,7000].forEach(function(ms){
+  setTimeout(function(){ wrap(); installBtn(); hideDoors(); fixCredits(); }, ms);
+});
 
 window.SG_ENDURANCE={ bars: bars, set: setBars };
 })();
@@ -23372,8 +23376,15 @@ window.SG_ENDURANCE={ bars: bars, set: setBars };
    made the game feel bigger and more confusing than it is.
    Everything here is a hide or a text swap — reversible, and no
    save keys are touched.
-   HIDES: Competitive Profile (the whole panelOnline wing),
-   Warbound's nine online room buttons, Forge & Field sign-in,
+   PERF FIX 2026-12-10: the old 500ms x240 whole-DOM scan ate
+   ~63% main-thread CPU for the first 2 minutes (soak profile).
+   Now: a few early passes, stop as soon as every target is
+   dealt with; renames scoped to #menu/#gate, never whole body.
+   ONLINE PHASE 1: panelOnline doors are NO LONGER hidden here —
+   private rooms + quick match are live via online-layer.html
+   (which hides the account wing inside the panel). This file
+   and online-layer.html must ship together.
+   HIDES: Warbound's nine online room buttons, Forge & Field sign-in,
    duplicate doors (Reward Road, Expedition, Choose Battle, the
    second Champion Mastery, Boss Rush inside Crown of Steel),
    the nine PLAY AS buttons in fighter select (cards remain),
@@ -23403,8 +23414,8 @@ function swapLeaf(root, from, to){
   });
 }
 function run(){
-  /* --- dead doors the polish pass missed --- */
-  qsa('[data-panel="panelOnline"]').forEach(hideEl);
+  /* --- dead doors the polish pass missed ---
+     (panelOnline doors intentionally NOT hidden: online Phase 1) */
   hideByText('#panelWarbound', ['HOST CO-OP','JOIN CO-OP','HOST 2V2','JOIN 2V2','HOST FREE FOR ALL','JOIN FREE FOR ALL','HOST SIEGE','JOIN SIEGE','WATCH PRIVATE ROOM','CANCEL ROOM']);
   hideByText('#panelInventory', ['SIGN IN','REGISTER']);
   /* --- duplicate doors --- */
@@ -23417,7 +23428,8 @@ function run(){
   });
   var prog = document.getElementById('panelRB41Progress');
   if (prog) qsa('[data-panel="panelMastery"]', prog).forEach(hideEl);
-  qsa('button').forEach(function(b){
+  var menu = document.getElementById('menu');
+  if (menu) qsa('button', menu).forEach(function(b){
     if (clean(b.textContent).indexOf('BOSS RUSH') === 0 && !b.closest('#panelRB41Play')) hideEl(b);
   });
   /* --- fighter select: the cards select; the PLAY AS row only adds length --- */
@@ -23430,14 +23442,17 @@ function run(){
   if (gate) qsa('*', gate).forEach(function(e){
     if (e.children.length === 0 && clean(e.textContent) === 'Tap anywhere to begin') hideEl(e);
   });
-  /* --- renames --- */
-  swapLeaf(document.body, 'YOUR LAST DUEL', 'QUICK DUEL');
-  swapLeaf(document.body, 'FIGHTERS CHAMPIONS', 'FIGHTERS');
-  swapLeaf(document.body, 'RUNES COLLECTION', 'RUNE COLLECTION');
-  swapLeaf(document.body, 'CROWNFORGE SHOP', 'FORGE & FIELD');
+  /* --- renames (scoped to #menu: every target lives there) --- */
+  if (menu){
+    swapLeaf(menu, 'YOUR LAST DUEL', 'QUICK DUEL');
+    swapLeaf(menu, 'FIGHTERS CHAMPIONS', 'FIGHTERS');
+    swapLeaf(menu, 'RUNES COLLECTION', 'RUNE COLLECTION');
+    swapLeaf(menu, 'CROWNFORGE SHOP', 'FORGE & FIELD');
+  }
 }
-var tries = 0;
-var iv = setInterval(function(){ tries++; run(); if (tries > 240) clearInterval(iv); }, 500);
+/* A handful of early passes covers static + script-injected DOM;
+   then stop. (Was: 500ms x 240 whole-DOM scans = 2 min of jank.) */
+[0, 400, 1200, 3000, 7000].forEach(function(ms){ setTimeout(run, ms); });
 window.SG_SIMPLIFY = { run: run };
 })();
 </script>
@@ -23888,6 +23903,193 @@ setInterval(tick, 200);
 window.addEventListener('resize', tick);
 window.addEventListener('orientationchange', function(){ setTimeout(tick, 80); });
 tick();
+})();
+</script>
+<script>
+/* ============================================================
+   SIGILWROUGHT ONLINE LAYER (Muse) — 2026-12-10, Phase 1
+   Private room codes + casual quick-match over the /sigil relay
+   wing on the Kings & Dice Render server. GPT's lockstep duel
+   client does the fighting; this layer only:
+   1) hides the account/ranked/Bazaar wing (#rbrPanel) whose
+      server does not exist yet (Phase 2/3) — no dead buttons;
+   2) adds QUICK MATCH (casual queue via room=QMATCH sentinel;
+      first queuer hosts, server pairs the second in);
+   3) adds Storm Knight / Shadow Duelist online pick buttons
+      (absent from GPT's .ocbtn list);
+   4) MUST-FIX: forces Health Bars to 2 in online duels. The
+      setting is local (sg-endurance-v1) and scales HP/posture
+      in makeFighter; mismatched bars desync at tick 30 (soak
+      proof). Online standard = 2 bars (the default LONG pool)
+      on both clients, whatever the local setting says. Offline
+      fights keep the player's setting untouched.
+   Requires the head-splice override (online-head-splice.html)
+   BEFORE the main script: RELAY_URL is captured at eval.
+   Ships together with the simplify/polish edits that stop
+   hiding the panelOnline doors.
+   ============================================================ */
+(function(){
+'use strict';
+var queueing = false;
+
+/* --- 4) Health Bars: force 2 online (outermost makeFighter wrap) --- */
+function wrapFighter(){
+  if (typeof window.makeFighter !== 'function' || window.makeFighter.__sgOnlineBars) return false;
+  var orig = window.makeFighter;
+  var wrapped = function(charKey, x, isPlayer){
+    var f = orig.apply(this, arguments);
+    try{
+      var online = (typeof G !== 'undefined' && G && G.online);
+      if (f && online){
+        var cur = f._sgBars || 1; /* polish layer stamps its scale */
+        if (cur !== 2){
+          var k = 2 / cur;
+          f.maxHp = Math.round(f.maxHp * k); f.hp = f.maxHp; f.dispHp = f.maxHp;
+          f.maxPosture = Math.round(f.maxPosture * k); f.posture = f.maxPosture;
+          f._sgBars = 2;
+        }
+      }
+    }catch(e){}
+    return f;
+  };
+  wrapped.__sgOnlineBars = true;
+  /* claim the polish stamp too: polish wrap() re-checks it on its
+     early passes and would otherwise wrap OUTSIDE this layer,
+     re-scaling HP after normalisation (e2e desync, bars 1v3) */
+  wrapped.__sgEndurance = true;
+  window.makeFighter = wrapped;
+  return true;
+}
+
+/* --- 2) quick match + friendly errors, via onlineOnRelay wrap --- */
+var ERR_TEXT = {
+  ROOM_NOT_FOUND: 'That room code was not found — check it and try again.',
+  ROOM_FULL: 'That room already has a duel in progress.',
+  QUEUE_TIMEOUT: 'No opponent found this time — tap QUICK MATCH to search again.',
+  SERVER_FULL: 'The server is full right now — try again in a minute.'
+};
+function wrapRelay(){
+  if (typeof window.onlineOnRelay !== 'function' || window.onlineOnRelay.__sgOnline) return false;
+  var orig = window.onlineOnRelay;
+  var wrapped = function(m){
+    try{
+      if (m && m.type === 'runeblade:welcome' && queueing){
+        /* first queuer hosts (peers=[]), second is guest (peers=[host]) */
+        NET.host = !(m.peers && m.peers.length);
+      }
+    }catch(e){}
+    orig.apply(this, arguments);
+    try{
+      if (!m) return;
+      if (m.type === 'runeblade:welcome' && queueing){
+        var sub = document.getElementById('onlineLobbySub');
+        if (sub) sub.textContent = NET.host
+          ? 'Searching for an opponent… you are P1 (left plate).'
+          : 'Opponent found — you are P2 (right plate). The host picks the arena.';
+        var st = document.getElementById('onlineStatus');
+        if (st && NET.host) st.innerHTML = 'Server: <b>connected</b><br>Quick match — searching for an opponent…';
+        if (!NET.host) queueing = false;
+      }
+      if (m.type === 'runeblade:peer-joined') queueing = false;
+      if (m.type === 'runeblade:error'){
+        queueing = false;
+        /* status='error' stops the socket onclose handler from
+           overwriting the friendly text with "can't reach server" */
+        try{ NET.status = 'error'; }catch(e){}
+        var st2 = document.getElementById('onlineStatus');
+        if (st2 && ERR_TEXT[m.code]) st2.innerHTML = ERR_TEXT[m.code];
+      }
+    }catch(e){}
+  };
+  wrapped.__sgOnline = true;
+  window.onlineOnRelay = wrapped;
+  return true;
+}
+
+function install(){
+  var done = true;
+  /* 1) account wing stays dark until Phase 2/3 */
+  var wing = document.getElementById('rbrPanel');
+  if (wing) wing.style.display = 'none'; else done = false;
+
+  /* door labels tell the truth now */
+  var doors = document.querySelectorAll('[data-panel="panelOnline"]');
+  for (var i = 0; i < doors.length; i++){
+    var small = doors[i].querySelector('small');
+    if (doors[i].textContent.indexOf('ONLINE ARENA') >= 0 && small)
+      small.textContent = 'Private rooms · casual quick match';
+    if (doors[i].textContent.indexOf('COMPETITIVE PROFILE') >= 0){
+      doors[i].firstChild.textContent = 'ONLINE DUEL';
+      if (small) small.textContent = 'Private rooms · casual quick match';
+    }
+  }
+
+  /* 3) Storm Knight / Shadow Duelist pick buttons */
+  var inaamBtn = document.querySelector('.ocbtn[data-ochar="inaam"]');
+  if (inaamBtn && !document.querySelector('.ocbtn[data-ochar="stormknight"]')){
+    [['stormknight','STORM KNIGHT'],['shadowduelist','SHADOW DUELIST']].forEach(function(pair){
+      var b = document.createElement('button');
+      b.className = 'obtn ocbtn'; b.dataset.ochar = pair[0]; b.textContent = pair[1];
+      b.addEventListener('click', function(){
+        try{ if (typeof audioInit === 'function') audioInit(); }catch(e){}
+        try{
+          NET.myChar = pair[0];
+          document.querySelectorAll('.ocbtn').forEach(function(x){ x.classList.toggle('sel', x === b); });
+          if (NET.room) netSend({k:'pick', char:NET.myChar, name:NET.myName, saber:SABER_CFG[NET.myChar]});
+          onlineUi();
+          if (typeof refreshSetupSummary === 'function') refreshSetupSummary();
+        }catch(e){}
+      });
+      inaamBtn.parentNode.insertBefore(b, inaamBtn.nextSibling);
+      inaamBtn = b;
+    });
+  }
+
+  /* 2) QUICK MATCH button above CREATE ROOM */
+  var home = document.getElementById('onlineHome');
+  if (home && !document.getElementById('sgQuickMatch')){
+    var row = document.createElement('div');
+    row.className = 'onlineRow';
+    var btn = document.createElement('button');
+    btn.className = 'obtn primary grow'; btn.id = 'sgQuickMatch';
+    btn.textContent = 'QUICK MATCH · CASUAL';
+    btn.addEventListener('click', function(){
+      try{ if (typeof audioInit === 'function') audioInit(); }catch(e){}
+      try{
+        queueing = true;
+        NET.host = false; /* corrected on welcome: peers=[] means we host */
+        onlineConnect('QMATCH');
+        var st = document.getElementById('onlineStatus');
+        if (st) st.innerHTML = 'Quick match — searching for an opponent…';
+      }catch(e){ queueing = false; }
+    });
+    row.appendChild(btn);
+    home.insertBefore(row, home.firstChild);
+  } else if (!home) done = false;
+
+  if (!wrapRelay()) done = false;
+  /* wrap fighter last/outermost: only once polish wrap is in place,
+     or after install retries run out (handled by caller counter) */
+  if (typeof window.makeFighter === 'function' && window.makeFighter.__sgEndurance){
+    if (!wrapFighter()) done = false;
+  } else done = false;
+  return done;
+}
+
+var tries = 0;
+var iv = setInterval(function(){
+  tries++;
+  var done = false;
+  try{ done = install(); }catch(e){ done = true; }
+  if (!done && tries >= 40){
+    /* polish wrap never appeared: wrap anyway so online bars still
+       standardise (both clients run this layer, so pools agree) */
+    try{ wrapFighter(); }catch(e){}
+    done = true;
+  }
+  if (done) clearInterval(iv);
+}, 250);
+window.SG_ONLINE = { install: install };
 })();
 </script>
 </body>
