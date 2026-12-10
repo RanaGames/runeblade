@@ -23216,6 +23216,105 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 })();
 </script>
 
+<script>
+/* ============================================================
+   SIGILWROUGHT POLISH LAYER (Muse) — 2026-12-09
+   1) HEALTH BARS: stacked health pools (1/2/3 bars) so matches
+      last longer, Mortal-Kombat-style. Scales HP + posture at
+      fighter creation via the makeFighter factory. Dungeon runs
+      are excluded (their room timers are tuned to normal pools).
+      Setting lives in Settings, stored under 'sg-endurance-v1',
+      default 2 bars (LONG). No base save keys touched.
+   2) DEAD DOORS: hides menu entries that need the undeployed
+      servers (Guild Hall, Online Arena, Online Warrior & Bazaar,
+      dungeon host/join) plus the PRIVATE CO-OP gate badge.
+      Offline entries (Warbound offline, Armoury, ENTER WITH AI)
+      stay untouched.
+   3) CREDITS: replaces the stale '35.1 — Final Reckoning' line
+      with the current build name.
+   ============================================================ */
+(function(){
+'use strict';
+var KEY='sg-endurance-v1';
+var NAMES={1:'STANDARD',2:'LONG',3:'EPIC'};
+function bars(){ try{ var v=parseInt(localStorage.getItem(KEY)||'2',10); return (v===1||v===2||v===3)?v:2; }catch(e){ return 2; } }
+function setBars(v){ try{ localStorage.setItem(KEY, String(v)); }catch(e){} }
+
+/* --- 1) stacked health bars --- */
+function wrap(){
+  if (typeof window.makeFighter !== 'function' || window.makeFighter.__sgEndurance) return;
+  var orig = window.makeFighter;
+  var wrapped = function(charKey, x, isPlayer){
+    var f = orig.apply(this, arguments);
+    try{
+      var inDungeon = !!(window.WB && WB.dungeon);
+      var n = bars();
+      if (f && n > 1 && !inDungeon){
+        f.maxHp = Math.round(f.maxHp * n); f.hp = f.maxHp; f.dispHp = f.maxHp;
+        f.maxPosture = Math.round(f.maxPosture * n); f.posture = f.maxPosture;
+        f._sgBars = n;
+      }
+    }catch(e){}
+    return f;
+  };
+  wrapped.__sgEndurance = true;
+  window.makeFighter = wrapped;
+}
+function paintBtn(){
+  var btn=document.getElementById('enduranceBtn'); if(!btn) return;
+  var n=bars(); btn.textContent='HEALTH BARS: '+n+' · '+NAMES[n];
+}
+function installBtn(){
+  var panel=document.getElementById('panelSettings'); if(!panel) return;
+  if (document.getElementById('enduranceBtn')) { paintBtn(); return; }
+  var btn=document.createElement('button');
+  btn.type='button'; btn.id='enduranceBtn'; btn.className='oathBtn';
+  btn.addEventListener('click', function(){ var n=bars(); setBars(n>=3?1:n+1); paintBtn(); });
+  var anchor=document.getElementById('codexBtn')||document.getElementById('oathSealBtn');
+  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+  else panel.appendChild(btn);
+  paintBtn();
+}
+
+/* --- 2) dead doors --- */
+function hideEl(el){ if (el && !el.__sgHidden){ el.__sgHidden=true; el.style.display='none'; } }
+function hideByText(rootSel, prefixes){
+  var root=document.querySelector(rootSel); if(!root) return;
+  var btns=root.querySelectorAll('button');
+  for (var i=0;i<btns.length;i++){
+    var t=(btns[i].textContent||'').trim();
+    for (var j=0;j<prefixes.length;j++){ if (t.indexOf(prefixes[j])===0){ hideEl(btns[i]); break; } }
+  }
+}
+function hideDoors(){
+  var ids=['sg49Open','sg60Hub','sg356Host','sg356Join','sg356Cancel','sg356Code'];
+  for (var i=0;i<ids.length;i++) hideEl(document.getElementById(ids[i]));
+  hideByText('#panelRB41Play', ['GUILD HALL','ONLINE ARENA']);
+  var gate=document.getElementById('gate');
+  if (gate){
+    var all=gate.querySelectorAll('*');
+    for (var k=0;k<all.length;k++){ if (all[k].children.length===0 && (all[k].textContent||'').trim()==='PRIVATE CO-OP') hideEl(all[k]); }
+  }
+}
+
+/* --- 3) credits text --- */
+function fixCredits(){
+  var p=document.getElementById('panelExtras'); if(!p) return;
+  var bs=p.querySelectorAll('b');
+  for (var i=0;i<bs.length;i++){ if (bs[i].textContent.indexOf('Final Reckoning')>=0) bs[i].textContent='Sigilwrought 60.0 — Oathbound Legacy'; }
+}
+
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  wrap(); installBtn(); hideDoors(); fixCredits();
+  if (tries>240) clearInterval(iv);
+}, 500);
+
+window.SG_ENDURANCE={ bars: bars, set: setBars };
+})();
+</script>
+
 </body>
 <style id="rb211Arcane">
 #fightStage #controls #rbDualStack #forceStrip .fslot[data-arcane]{border-color:#a5a8e1;background:radial-gradient(ellipse at 50% 25%,#394666,#111725 80%);color:#e5eaff;position:relative;}
