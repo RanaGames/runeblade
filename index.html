@@ -23619,6 +23619,12 @@ function menuReady(){
     var gateStyle = window.getComputedStyle(gate);
     if (gateStyle.display !== 'none' && gateStyle.visibility !== 'hidden') return false;
   }
+  /* #menu stays display:flex during a fight, so also require the fight
+     HUD to be down — otherwise a fast new player gets the popup
+     ambushing them mid-duel. Polling continues, so it shows when
+     they come back to the menu. */
+  var hud = document.getElementById('hud');
+  if (hud && window.getComputedStyle(hud).display !== 'none') return false;
   return true;
 }
 function run(){
@@ -23639,6 +23645,249 @@ var iv = setInterval(function(){
   if (finished || tries > 240) clearInterval(iv);
 }, 500);
 window.SG_TUTORIAL_OFFER = { run: run, isExistingPlayer: isExistingPlayer };
+})();
+</script>
+<script>
+/* ============================================================
+   SIGILWROUGHT HUD POLISH LAYER (Muse) — 2026-12-10
+   Inaam: "Make the in-game hud cleaner and higher quality."
+   Presentation only: one injected stylesheet + a read-only
+   peek at the HEALTH BARS setting for bar segment ticks.
+   No gameplay changes, no save keys written, no element the
+   game updates is renamed or removed. Card hand untouched
+   (52x73 is Inaam's approved size).
+   HUD STUDIO SAFETY: the editor writes inline translate /
+   scale / opacity on #plateL #plateR #timerBox #grHud
+   #forceStrip #topBtns and the sticks. This layer never
+   sets those properties (and never !important on position
+   or size), so custom layouts keep working. !important is
+   used only where the base game itself used it on colour.
+   ============================================================ */
+(function(){
+'use strict';
+try{
+var css = [
+/* ---------- palette ---------- */
+'#fightStage{--sgGlass:linear-gradient(160deg,rgba(26,21,32,.92),rgba(13,11,18,.94));',
+'--sgGold:#c9a96d;--sgGoldHi:#ecd3a0;--sgCream:#f3e5c3;--sgMut:#b8a888;',
+'--sgLine:rgba(201,169,109,.55);--sgShadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(236,211,160,.14)}',
+
+/* ---------- plates ---------- */
+'#fightStage #hud .plate{background:var(--sgGlass);border:1px solid var(--sgLine);',
+'border-radius:9px;padding:6px 10px 7px;box-shadow:var(--sgShadow)}',
+'#fightStage #hud .pname{font-family:"Cinzel",Georgia,serif;font-weight:800;',
+'font-size:clamp(12px,2.4vw,16px);letter-spacing:.08em;color:var(--sgCream);',
+'text-shadow:0 1px 2px #000,0 0 10px rgba(201,169,109,.25)}',
+'#fightStage #hud .pname .side{color:var(--sgGold);letter-spacing:.18em}',
+'#fightStage #hud .guardHud{color:var(--sgMut);letter-spacing:.14em}',
+'#fightStage #hud .guardHud b{color:var(--sgGoldHi)}',
+'#fightStage #hud .guardHud b.blk{color:var(--sgCream);text-shadow:0 0 8px rgba(236,211,160,.85)}',
+
+/* ---------- health bar: angled, segmented, ghost trail ---------- */
+'#fightStage #hud .bar{position:relative;height:15px;margin-top:3px;',
+'background:linear-gradient(180deg,#0d0a12,#191320);border:1px solid var(--sgGold);',
+'border-radius:2px;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 1px 0 rgba(236,211,160,.12);',
+'clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,7px 100%);overflow:hidden}',
+'#fightStage #hud .plate.right .bar{clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,7px 100%)}',
+'#fightStage #hud .bar .fill{background:linear-gradient(180deg,#9be8b4 0%,#3fbf72 45%,#1d8a4e 80%,#14663a 100%);',
+'box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 4px rgba(0,0,0,.35)}',
+'#fightStage #hud .bar.low .fill{background:linear-gradient(180deg,#ffb59d 0%,#e05a4e 50%,#a52a30 100%)}',
+'#fightStage #hud .bar .ghost{background:linear-gradient(180deg,#fff3d6,#e8c98a);opacity:.75;',
+'transition:transform .8s cubic-bezier(.22,.61,.36,1) .3s}',
+/* segment ticks: one notch per health bar (JS sets --sgSeg from the setting) */
+'#fightStage #hud .bar::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;',
+'background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/var(--sgSeg,2) - 2px),',
+'rgba(10,8,14,.85) calc(100%/var(--sgSeg,2) - 2px),rgba(10,8,14,.85) calc(100%/var(--sgSeg,2)))}',
+'#fightStage #hud .rbHpText{font:800 10px/1 system-ui;color:#fff8e8;',
+'text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.8);letter-spacing:.04em}',
+
+/* ---------- resource bars: slim, subordinate ---------- */
+'#fightStage #hud .mini{margin-top:4px;gap:6px}',
+'#fightStage #hud .mini .lab{font-size:7px;letter-spacing:.16em;color:var(--sgMut)}',
+'#fightStage #hud .mini .mbar{height:5px;border-radius:2px;background:rgba(0,0,0,.65);',
+'border:1px solid rgba(201,169,109,.28);box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}',
+'#fightStage #hud .mbar.force i{background:linear-gradient(180deg,#cdb2f2,#7d55c7 65%,#4b2f86)!important}',
+'#fightStage #hud .mbar.stamina i{background:linear-gradient(180deg,#a8d8b9,#4f9e77 65%,#2c6b4c)}',
+'#fightStage #hud .mbar.stamina.low i{background:linear-gradient(180deg,#ffb59d,#c03942)}',
+'#fightStage #hud .mbar.posture i{background:linear-gradient(180deg,#ecd3a0,#b08a4a 65%,#7a5c2c)}',
+'#fightStage #hud .rbResource{font-size:6.5px;color:rgba(255,248,232,.92)}',
+
+/* ---------- foot row: pips, form, counter ---------- */
+'#fightStage #hud .rb653Foot{margin-top:4px;min-height:12px}',
+'#fightStage #hud .pip{width:8px;height:8px;border-radius:1px;transform:rotate(45deg);',
+'border:1px solid var(--sgGold);background:rgba(0,0,0,.4)}',
+'#fightStage #hud .pip.won{background:linear-gradient(135deg,var(--sgGoldHi),var(--sgGold));',
+'box-shadow:0 0 7px rgba(236,211,160,.75)}',
+'#fightStage #hud .formChip{color:var(--sgCream);background:rgba(16,13,20,.78);',
+'border:1px solid var(--sgLine);border-radius:3px;letter-spacing:.14em}',
+'#fightStage #hud .formChip.shifting{color:var(--sgGoldHi);border-color:var(--sgGold)}',
+'#fightStage #hud .counterTag{color:#1a1408;background:linear-gradient(180deg,var(--sgGoldHi),var(--sgGold));',
+'border-radius:3px;letter-spacing:.14em}',
+'#fightStage #hud .counterTag.on{box-shadow:0 0 12px rgba(236,211,160,.65)}',
+
+/* ---------- timer centrepiece ---------- */
+'#fightStage #hud #timerBox{background:var(--sgGlass);border:1px solid var(--sgGold);',
+'border-radius:4px 4px 12px 12px;padding:4px 10px 11px;min-width:92px;',
+'box-shadow:var(--sgShadow);',
+'clip-path:polygon(0 0,100% 0,100% 84%,50% 100%,0 84%)}',
+'#fightStage #hud #timer{font-family:"Cinzel",Georgia,serif;font-weight:800;',
+'font-size:clamp(21px,4vw,29px);color:var(--sgCream);line-height:1;',
+'text-shadow:0 1px 2px #000,0 0 12px rgba(201,169,109,.35);font-variant-numeric:tabular-nums}',
+'#fightStage #hud #roundLab,#fightStage #hud #rbHudMode{font:700 8px/1.3 system-ui;',
+'letter-spacing:.22em;color:var(--sgMut);text-transform:uppercase}',
+'#fightStage #hud #rbHudMode{color:var(--sgGold);font-size:6.5px;letter-spacing:.1em;white-space:nowrap}',
+
+/* ---------- mana pill: dark glass, gold (was bright blue) ---------- */
+'#fightStage #grMana{background:var(--sgGlass)!important;color:var(--sgCream)!important;',
+'border:1px solid var(--sgLine);border-radius:999px;padding:4px 12px;',
+'font:700 9.5px/1.25 system-ui;letter-spacing:.04em;white-space:nowrap;',
+'text-shadow:0 1px 2px #000;box-shadow:var(--sgShadow);',
+'font-variant-numeric:tabular-nums}',
+'#fightStage #grMana::before{background:linear-gradient(90deg,rgba(125,85,199,.45),rgba(201,169,109,.45))}',
+'#fightStage #grStatus{color:var(--sgMut);letter-spacing:.1em}',
+
+/* ---------- quick-cast + touch buttons: circular dark glass, gold ring ---------- */
+'#fightStage.sgHudPolishOn #controls #rbDualStack #forceStrip .fslot,#fightStage.sgHudPolishOn #controls #rbDualStack #forceStrip:not(.open) .fslot,#fightStage #controls .forceCol>.fslot,#fightStage .fslot{border-radius:50%;width:50px;height:50px;min-width:50px;min-height:50px;',
+'background:radial-gradient(circle at 50% 30%,rgba(52,44,58,.96),rgba(12,10,16,.97) 78%);',
+'border:1px solid var(--sgGold);color:var(--sgCream);',
+'box-shadow:inset 0 1px 0 rgba(236,211,160,.25),inset 0 0 12px rgba(201,169,109,.12),0 3px 9px rgba(0,0,0,.6)}',
+'#fightStage #forceStrip .fslot small,#fightStage .fslot small{color:var(--sgGoldHi);letter-spacing:.08em}',
+'#fightStage #forceStrip .fslot.cd,#fightStage .fslot.cd{opacity:.45;filter:grayscale(.6)}',
+'#fightStage #forceStrip .fslot[data-rb-state=ready],#fightStage .fslot[data-rb-state=ready]{box-shadow:inset 0 0 14px rgba(236,211,160,.35),0 0 12px rgba(236,211,160,.45)}',
+'#fightStage #forceStrip .fslot[data-rb-state=mana],#fightStage .fslot[data-rb-state=mana]{border-color:#c96a5e}',
+'#fightStage #forceStrip{background:rgba(10,8,14,.82);border:1px solid var(--sgLine);border-radius:999px}',
+'#fightStage .tbtn{background:radial-gradient(circle at 50% 30%,rgba(52,44,58,.94),rgba(12,10,16,.96) 78%);',
+'border:1px solid var(--sgGold);color:var(--sgCream);',
+'box-shadow:inset 0 1px 0 rgba(236,211,160,.22),0 3px 9px rgba(0,0,0,.55)}',
+
+'#fightStage .abtn{background:radial-gradient(circle at 50% 30%,rgba(52,44,58,.94),rgba(12,10,16,.96) 80%);',
+'border:1px solid var(--sgGold);border-radius:10px;color:var(--sgCream);letter-spacing:.12em;',
+'box-shadow:inset 0 1px 0 rgba(236,211,160,.22),0 3px 9px rgba(0,0,0,.55)}',
+
+/* ---------- variant HUDs: same language, no blue ---------- */
+'#fightStage #wbHud>span{background:var(--sgGlass);border:1px solid var(--sgLine);',
+'border-radius:8px;color:var(--sgCream);box-shadow:var(--sgShadow)}',
+'#fightStage #wbHud #wbTarget{background:var(--sgGlass);border:1px solid var(--sgGold);',
+'border-radius:999px;color:var(--sgGoldHi);letter-spacing:.1em;padding:5px 12px}',
+'#fightStage #sg356Hud{background:var(--sgGlass);border:1px solid var(--sgLine);',
+'border-radius:999px;color:var(--sgCream);box-shadow:var(--sgShadow)}',
+
+/* ---------- spacing / safe areas ---------- */
+'#fightStage #hud{padding-top:calc(8px + env(safe-area-inset-top))}',
+'#fightStage #grHud{bottom:max(8px,env(safe-area-inset-bottom))}',
+
+/* ---------- portrait: keep plates readable, nothing clipped ---------- */
+'@media (orientation:portrait){',
+'#fightStage #hud .plate{padding:5px 7px 6px}',
+'#fightStage #hud .pname{font-size:12px}',
+'#fightStage #hud #timerBox{min-width:54px;padding:4px 7px 8px}',
+'#fightStage #hud #timer{font-size:22px}',
+'#fightStage #controls .forceCol>.fslot,#fightStage #controls #forceStrip .fslot,#fightStage .fslot{width:52px;height:52px}',
+'}'
+].join('\n');
+
+var st = document.createElement('style');
+st.id = 'sgHudPolish';
+st.textContent = css;
+(document.body || document.head || document.documentElement).appendChild(st);
+
+/* Segment ticks follow the HEALTH BARS setting (read-only).
+   Key sg-endurance-v1 holds 1/2/3; default 2. Re-checked on an
+   interval so changing the setting mid-session re-ticks. */
+function seg(){
+  try{
+    var hud = document.getElementById('hud');
+    if (!hud) return;
+    var v = parseInt(localStorage.getItem('sg-endurance-v1'), 10);
+    if (!(v >= 1 && v <= 3)) v = 2;
+    if (hud.style.getPropertyValue('--sgSeg') !== String(v))
+      hud.style.setProperty('--sgSeg', String(v));
+  }catch(e){}
+}
+function mark(){ try{ var fs=document.getElementById('fightStage');
+  if(fs && !fs.classList.contains('sgHudPolishOn')) fs.classList.add('sgHudPolishOn'); }catch(e){} }
+mark(); seg();
+setInterval(function(){ mark(); seg(); }, 2000);
+}catch(e){}
+})();
+</script>
+<script>
+/* ============================================================
+   SIGILWROUGHT PORTRAIT LAYER (Muse) — 2026-12-10
+   Inaam: "Make it portrait mode playable."
+   Base game forces landscape in software: fitArena() adds
+   .forced to #fightStage on a portrait viewport in fight mode,
+   sizing it to swapped dimensions and CSS-rotating it 90deg.
+   This layer counteracts ONLY that, only while portrait:
+   - un-rotates the fight stage, full portrait frame
+   - arena 16:9 at 124vw wide (sides cropped by the stage,
+     camera framing keeps both fighters inside the crop),
+     centred in the upper third
+   - re-enables the camera's dormant PORTRAIT framing branch
+     (tighter view width; fitArena hard-sets PORTRAIT=false,
+     the watcher re-asserts it — lexical global, bare assign)
+   - HUD reflow only (plate visuals belong to the HUD layer):
+     smaller name/timer so plates + timer fit 390px
+   - card hand lifted above the thumb controls, controls
+     enlarged slightly, safe-area aware
+   Landscape: body class off, zero overrides, behaviour
+   byte-for-byte the base game. No gameplay numbers, no
+   save keys, no sim changes.
+   ============================================================ */
+(function(){
+'use strict';
+var css = [
+'body.sg-portrait-fight #fightStage{transform:none;left:0;top:0;inset:0;width:100%!important;height:100%!important;background:radial-gradient(ellipse at 50% 30%,#17131f 0%,#07060b 62%,#000 100%);}',
+'body.sg-portrait-fight #arena{width:124vw!important;height:69.75vw!important;top:36%!important;box-shadow:0 18px 60px rgba(0,0,0,.9);}',
+'body.sg-portrait-fight #hud{padding-top:calc(8px + env(safe-area-inset-top));}',
+'body.sg-portrait-fight .hudRow{gap:6px;}',
+'body.sg-portrait-fight .pname{font-size:13px;letter-spacing:.04em;}',
+'body.sg-portrait-fight #timerBox{min-width:44px;}',
+'body.sg-portrait-fight #timer{font-size:22px;}',
+'body.sg-portrait-fight #roundLab{font-size:8px;}',
+'body.sg-portrait-fight #rbHudMode{font-size:7px;}',
+'body.sg-portrait-fight .rb653Stat .lab{font-size:7px;}',
+'body.sg-portrait-fight #grHud{width:min(74%,340px)!important;bottom:calc(208px + env(safe-area-inset-bottom))!important;}',
+'body.sg-portrait-fight #controls .fslot{width:52px;height:52px;}',
+'body.sg-portrait-fight #kbHint{display:none!important;}',
+'body.sg-portrait-fight #controls{padding-bottom:calc(14px + env(safe-area-inset-bottom));}',
+'body.sg-portrait-fight #controls .cbtn{width:62px;height:62px;}',
+'body.sg-portrait-fight #controls .cbtn.act{width:68px;height:68px;}',
+'body.sg-portrait-fight #controls .cluster,body.sg-portrait-fight #controls .moveCol,body.sg-portrait-fight #controls .moveRow{gap:14px;}'
+].join('\n');
+function installCss(){
+  if (document.getElementById('sgPortraitCss')) return;
+  var st = document.createElement('style');
+  st.id = 'sgPortraitCss';
+  st.textContent = css;
+  (document.head || document.documentElement).appendChild(st);
+}
+var lastPortrait = null;
+function tick(){
+  try {
+    installCss();
+    var fs = document.getElementById('fightStage');
+    var hud = document.getElementById('hud');
+    var portrait = window.innerHeight > window.innerWidth;
+    if (portrait !== lastPortrait) {
+      lastPortrait = portrait;
+      /* aspect flipped: make the base game refit (it may miss
+         the resize), then re-evaluate on the next tick */
+      try { if (typeof fitArena === 'function') fitArena(); } catch (e) {}
+    }
+    var fighting = !!(fs && (fs.classList.contains('forced') ||
+      (hud && hud.classList.contains('on'))));
+    var on = portrait && fighting;
+    document.body.classList.toggle('sg-portrait-fight', on);
+    /* PORTRAIT is a lexical global in the main script; bare
+       assignment reaches it, window.PORTRAIT would not. */
+    try { PORTRAIT = on; } catch (e) {}
+  } catch (e) {}
+}
+setInterval(tick, 200);
+window.addEventListener('resize', tick);
+window.addEventListener('orientationchange', function(){ setTimeout(tick, 80); });
+tick();
 })();
 </script>
 </body>
