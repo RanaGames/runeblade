@@ -23859,6 +23859,20 @@ setInterval(function(){ mark(); seg(); }, 2000);
      name, no name/subtext overlap)
    - controls zone taller, sticks more visible, so the bottom
      third is used instead of dead black
+   Stick fix 2026-12-10 (Inaam: "The analogous don't work in
+   portrait properly"): every base input handler (movement
+   stick, defence stick, attack stick, guard pad, flick
+   buttons, P2 aim, desktop mouse aim) rotates pointer deltas
+   90deg whenever #fightStage carries .forced — correct for
+   the base game's software-rotated stage, wrong once this
+   layer un-rotates it visually. Measured: portrait drag
+   right gave stick (0,-1) instead of (1,0). Fix: while
+   portrait-fight is on, strip .forced (watcher + mutation
+   observer, so fitArena re-adding it mid-fight is undone
+   immediately) and re-assert the .forced CSS values that
+   were winning over this layer, so shipped portrait geometry
+   is unchanged. fitArena still owns .forced in landscape
+   and menus; nothing is re-added by this layer.
    Landscape: body class off, zero overrides, behaviour
    byte-for-byte the base game. No gameplay numbers, no
    save keys, no sim changes.
@@ -23894,7 +23908,28 @@ var css = [
 'body.sg-portrait-fight #stickBase,body.sg-portrait-fight #anaStickBase{opacity:.85;}',
 'body.sg-portrait-fight #controls .cbtn{width:62px;height:62px;}',
 'body.sg-portrait-fight #controls .cbtn.act{width:68px;height:68px;}',
-'body.sg-portrait-fight #controls .cluster,body.sg-portrait-fight #controls .moveCol,body.sg-portrait-fight #controls .moveRow{gap:14px;}'
+'body.sg-portrait-fight #controls .cluster,body.sg-portrait-fight #controls .moveCol,body.sg-portrait-fight #controls .moveRow{gap:14px;}',
+/* .forced stripped for stick input (see header): re-assert the
+   .forced CSS values that were winning over this layer, so the
+   shipped portrait geometry does not move. Values copied from
+   the base #fightStage.forced rules. */
+'body.sg-portrait-fight #fightStage .cbtn{width:56px;height:56px;font-size:20px;}',
+'body.sg-portrait-fight #fightStage .cbtn.act{width:62px;height:62px;}',
+'body.sg-portrait-fight #fightStage .cbtn small{font-size:8px;}',
+'body.sg-portrait-fight #fightStage #controls{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-top:0;padding-bottom:calc(10px + env(safe-area-inset-bottom));}',
+'body.sg-portrait-fight #fightStage .hudRow{gap:8px;}',
+'body.sg-portrait-fight #fightStage #timerBox{min-width:50px;}',
+'body.sg-portrait-fight #fightStage #timer{font-size:27px;}',
+'body.sg-portrait-fight #fightStage .pname{font-size:14px;letter-spacing:.06em;}',
+'body.sg-portrait-fight #fightStage .pname .side{font-size:.72em;letter-spacing:.14em;}',
+'body.sg-portrait-fight #fightStage #announceTxt{font-size:38px;}',
+'body.sg-portrait-fight #fightStage .combo b{font-size:36px;}',
+'body.sg-portrait-fight #fightStage .strikeGrid{gap:14px;}',
+'body.sg-portrait-fight #fightStage #stickZone{width:148px;height:148px;}',
+'body.sg-portrait-fight #fightStage #anaStickZone{width:148px;height:148px;}',
+'body.sg-portrait-fight #fightStage #guardPad{width:92px;height:92px;}',
+'body.sg-portrait-fight #fightStage #rbDualStack{--dual:clamp(112px,32vw,154px)!important;}',
+'@media (max-width:460px){body.sg-portrait-fight #fightStage #hud .pname{font-size:12px;}body.sg-portrait-fight #fightStage #hud .mini .lab{font-size:7px;}}'
 ].join('\n');
 function installCss(){
   if (document.getElementById('sgPortraitCss')) return;
@@ -23904,9 +23939,32 @@ function installCss(){
   (document.head || document.documentElement).appendChild(st);
 }
 var lastPortrait = null;
+var fightLatch = false;
+function stripForced(){
+  /* .forced is the base game's "stage is software-rotated" flag;
+     every stick/pad/flick handler rotates pointer deltas 90deg
+     while it is set. This layer un-rotates the stage visually,
+     so the flag must go while portrait-fight is on, or drag
+     right reads as up. CSS above preserves the geometry the
+     .forced rules were providing. */
+  var fs = document.getElementById('fightStage');
+  if (fs && document.body.classList.contains('sg-portrait-fight') &&
+      fs.classList.contains('forced')) fs.classList.remove('forced');
+}
+var forcedObserver = null;
+function watchForced(){
+  if (forcedObserver || typeof MutationObserver !== 'function') return;
+  var fs = document.getElementById('fightStage');
+  if (!fs) return;
+  /* fitArena re-adds .forced on resize/startMatch; undo it in
+     the same frame so no pointer event can read the stale flag */
+  forcedObserver = new MutationObserver(stripForced);
+  forcedObserver.observe(fs, {attributes:true, attributeFilter:['class']});
+}
 function tick(){
   try {
     installCss();
+    watchForced();
     var fs = document.getElementById('fightStage');
     var hud = document.getElementById('hud');
     var portrait = window.innerHeight > window.innerWidth;
@@ -23916,10 +23974,19 @@ function tick(){
          the resize), then re-evaluate on the next tick */
       try { if (typeof fitArena === 'function') fitArena(); } catch (e) {}
     }
+    /* latch: once a portrait fight is on, .forced is stripped,
+       so it can no longer prove "fighting" by itself; stay on
+       while the game is still in fight mode (intro included) */
+    var inFightMode = false;
+    try { inFightMode = (typeof G !== 'undefined' && G && G.mode === 'fight'); } catch (e) {}
+    if (!portrait || !inFightMode) fightLatch = false;
     var fighting = !!(fs && (fs.classList.contains('forced') ||
-      (hud && hud.classList.contains('on'))));
+      (hud && hud.classList.contains('on')) ||
+      (fightLatch && inFightMode)));
     var on = portrait && fighting;
+    if (on) fightLatch = true;
     document.body.classList.toggle('sg-portrait-fight', on);
+    if (on) stripForced();
     /* PORTRAIT is a lexical global in the main script; bare
        assignment reaches it, window.PORTRAIT would not. */
     try { PORTRAIT = on; } catch (e) {}
